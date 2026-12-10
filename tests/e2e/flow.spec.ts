@@ -391,19 +391,10 @@ test('share (premium): compatibility card with percentage and chosen paw, Full R
   await expect(page.getByText('Your full reading is unlocked.')).toBeVisible({ timeout: 10000 });
   await addOwner(page);
   await expect(page.getByTestId('bond-percent')).toHaveAttribute('aria-label', /^Compatibility \d{1,3} percent/);
-  // paw: an illustrative default from the breed match (Cavalier -> dog golden); optional panel with the six dog paws
+  // the paw is chosen automatically from the breed match (Cavalier -> dog golden); there is no manual picker
   await expect(page.getByTestId('bond-paw')).toHaveAttribute('data-paw', 'dog-golden');
-  const percent = await page.getByTestId('bond-percent').getAttribute('aria-label'), title = await page.getByTestId('bond-title').textContent();
-  await page.getByRole('button', { name: 'Customize Paw' }).click();
-  const panel = page.getByRole('dialog');
-  await expect(panel.getByRole('radio')).toHaveCount(6);
-  await panel.getByRole('radio', { name: 'Black' }).click();
-  for (const el of await page.getByTestId('bond-paw').all()) await expect(el).toHaveAttribute('data-paw', 'dog-black');   // the page scene and the panel preview both update at once
-  await panel.getByRole('button', { name: 'Done' }).click();
-  await expect(page.getByTestId('bond-percent')).toHaveAttribute('aria-label', percent!); // the choice changes only the picture
-  await expect(page.getByTestId('bond-title')).toHaveText(title!);
-  await page.reload();
-  await expect(page.getByTestId('bond-paw')).toHaveAttribute('data-paw', 'dog-black');   // remembered for this session
+  await expect(page.getByRole('button', { name: /Customize Paw|Change paw/ })).toHaveCount(0);
+  await expect(page.getByText(/symbolic Hachi index/)).toHaveCount(0);
   await page.getByRole('button', { name: 'Share Results' }).click();
   const dialog = page.getByRole('dialog');
   await expect(dialog.getByRole('button', { name: 'Compatibility' })).toHaveAttribute('aria-pressed', 'true');

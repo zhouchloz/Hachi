@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { LockIcon, Sheet } from '../components/Premium';
 import { GlassButton } from '../components/ui';
 import { useSession } from '../state/session';
-import { loadPawChoice, pawFor } from '../bond/paws';
+import { pawFor } from '../bond/paws';
 import { canShareFile, drawCompatibilityCard, drawFullReading, drawPersonalityCard, fileSafe, saveBlob, toBlob } from './render';
 
 type CardKind = 'personality' | 'compatibility';
@@ -22,7 +22,7 @@ export function ShareModal({ initial, onClose }: { initial: CardKind; onClose: (
   const premium = !!view?.premium;
   const compat = view?.compatibility ?? null;
   const compatAvailable = premium && !!compat;
-  const paw = loadPawChoice() ?? pawFor(view?.species ?? 'dog', view?.summary?.personalityMatch);
+  const paw = pawFor(view?.species ?? 'dog', view?.summary?.personalityMatch);
 
   useEffect(() => {
     if (!view?.summary || !view.chart) return;

@@ -176,7 +176,7 @@ export async function drawCompatibilityCard(d: CompatibilityCard): Promise<HTMLC
   if (names) block(ctx, names, w / 2, 100, w - 160, { font: (px) => `600 ${px}px ${SERIF}`, size: 68, min: 36, lh: 1.15, color: C.ivory, maxLines: 1 });
   ctx.restore();
   let y = artY + (artH || 420) - 40;
-  if (d.percent != null) { drawRing(ctx, w / 2, y + 96, 104, d.percent); y += 96 + 104 + 44; } else y += 30;
+  if (d.percent != null) { drawRing(ctx, w / 2, y + 88, 92, d.percent); y += 88 + 92 + 46; } else y += 30;
   const cardH = h - y - brandH - 30;
   glass(ctx, pad, y, w - pad * 2, cardH);
   let ty = y + Math.max(26, (cardH - 190) / 2);
@@ -260,7 +260,7 @@ export async function drawFullReading(view: ReadingView, petName: string, ownerN
     ctx.save(); ctx.shadowColor = 'rgba(43,42,94,.5)'; ctx.shadowBlur = 16; ctx.font = `700 24px ${SANS}`; ctx.fillStyle = C.gold; ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.fillText('C O M P A T I B I L I T Y   R E A D I N G', FW / 2, 24);
     block(ctx, names, FW / 2, 66, FW - 160, { font: (px) => `600 ${px}px ${SERIF}`, size: 64, min: 36, lh: 1.15, color: C.ivory, maxLines: 1 }); ctx.restore();
     await drawScene(ctx, paw, FW, head - 40);
-    if (comp.percent != null) drawRing(ctx, FW / 2, head + artH - 100 + 130, 100, comp.percent);
+    if (comp.percent != null) drawRing(ctx, FW / 2, head + artH - 100 + 124, 90, comp.percent);
     blocks.push(c);
     blocks.push(cardBlock([{ t: 'p', text: 'YOUR RELATIONSHIP ARCHETYPE', size: 22, color: C.inkSoft, center: true }, { t: 'h', text: comp.archetypeTitle, size: 52, center: true }, { t: 'p', text: comp.tagline, size: 32, italic: true, center: true }]));
     if (comp.sections) for (const [key, title] of [['howPetSeesYou', `How ${petName} Sees You`], ['whereYouMayClash', 'Where You May Clash'], ['relationshipAdvice', 'Relationship Advice']] as const)

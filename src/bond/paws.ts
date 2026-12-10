@@ -2,9 +2,8 @@
  * Paw selection for the compatibility scene. The twelve paws are the owner's watercolour paw library, cut from
  * design/source/paw-library.png by scripts/build-bond-art.py and stored at their original pixel size.
  *
- * The default paw is an illustrative guess from the species and the Day Pillar breed match. It is not a claim about
- * the real pet. The user may pick another; that choice is free, changes nothing in the calculation, and is remembered
- * on this device for the current anonymous reading session only.
+ * The paw is chosen automatically from the species and the Day Pillar breed match. It is an illustration, not a claim
+ * about the real pet, and it has no effect on the calculation. There is no manual picker.
  */
 import layers from './layers.json';
 
@@ -43,14 +42,5 @@ export function pawFor(species: string, breedMatch: string | null | undefined): 
   if (species === 'dog') return DOG_BREED_PAW[key] ?? DEFAULT.dog;
   if (species === 'cat') return CAT_BREED_PAW[key] ?? DEFAULT.cat;
   return DEFAULT.other;
-}
-const KEY = 'hachi.paw.v2', TOKEN_KEY = 'hachi.token.v1';
-/** The session the choice belongs to: a short prefix of the anonymous token, so a new reading starts with its own default. */
-const sessionTag = () => { try { return (localStorage.getItem(TOKEN_KEY) ?? '').slice(0, 16); } catch { return ''; } };
-export function loadPawChoice(): PawId | null {
-  try { const v = JSON.parse(localStorage.getItem(KEY) ?? 'null'); return v && v.s === sessionTag() && v.paw in layers.paws ? (v.paw as PawId) : null; } catch { return null; }
-}
-export function savePawChoice(id: PawId | null) {
-  try { if (id) localStorage.setItem(KEY, JSON.stringify({ s: sessionTag(), paw: id })); else localStorage.removeItem(KEY); } catch { /* private mode: the choice lasts for this visit only */ }
 }
 export const pawFile = (id: PawId) => `scenes/bond/${layers.paws[id].file}`;

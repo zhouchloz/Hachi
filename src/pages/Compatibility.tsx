@@ -3,7 +3,7 @@ import { Navigate, useNavigate } from 'react-router-dom';
 import { ArrowIcon, BackButton, CalendarIcon, Field, GlassButton, Sky, Sparkle, UserIcon } from '../components/ui';
 import { PlaceField } from '../components/PlaceField';
 import { BondArt } from '../bond/BondArt';
-import { loadPawChoice, pawFor } from '../bond/paws';
+import { pawFor } from '../bond/paws';
 import { TimeField } from '../components/TimeField';
 import { parseBirthTime, todayIso, validateBirthDate } from '../lib/time';
 import { useSession, type OwnerInput } from '../state/session';
@@ -39,7 +39,7 @@ export default function Compatibility() {
       <form className="screen owner" onSubmit={submit} noValidate>
         <header className="topbar"><BackButton onClick={() => nav('/reading')} label="Back to analysis" /></header>
         <div className="titleblock"><h1 className="title">Compatibility<br />Reading <Sparkle className="t-spark" /></h1></div>
-        <BondArt paw={loadPawChoice() ?? pawFor(view?.species ?? 'dog', view?.summary?.personalityMatch)} />
+        <BondArt paw={pawFor(view?.species ?? 'dog', view?.summary?.personalityMatch)} />
         <div className="card form">
           <p className="help">Your birth details help Hachi map the bond between you and {petName}.</p>
           <Field id="own-name" label="Your name" icon={<UserIcon />} placeholder="e.g. Alex" autoComplete="off" maxLength={40} value={owner.name} onChange={(e) => set('name', e.target.value)} />

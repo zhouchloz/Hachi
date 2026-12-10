@@ -143,7 +143,7 @@ Loyal Servant 61, Two Stubborn Souls 56, Guardian & Free Spirit 54, Unexpected B
 archetype spans a wide range of values.
 
 The full range 0–100 is reachable; about one pairing in ten falls below 40. The app shows the figure in
-gold with the line "A symbolic Hachi index, not a measurement", uses no warning colours, and says nothing
+gold, uses no warning colours, and says nothing
 that ties a low figure to whether someone should have their pet. If low figures feel too harsh in practice,
 the offset and scale above are the two numbers to change.
 

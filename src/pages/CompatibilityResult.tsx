@@ -4,8 +4,8 @@ import { BackButton, Disclaimer, GlassButton, ShareButton, Sky } from '../compon
 import { LockIcon, RecoveryCard, UnlockStatus, useCheckoutReturn } from '../components/Premium';
 import { ShareModal } from '../share/ShareModal';
 import { fillName } from '../share/text';
-import { BondArt, PawPicker, PercentRing } from '../bond/BondArt';
-import { loadPawChoice, pawFor, savePawChoice, type PawId } from '../bond/paws';
+import { BondArt, PercentRing } from '../bond/BondArt';
+import { pawFor } from '../bond/paws';
 import { useSession } from '../state/session';
 
 const SECTIONS = [['howPetSeesYou', 'How {pet} Sees You'], ['whereYouMayClash', 'Where You May Clash'], ['relationshipAdvice', 'Relationship Advice']] as const;
@@ -14,13 +14,12 @@ export default function CompatibilityResult() {
   const nav = useNavigate();
   const { pet, owner, view, booting, reset, confirmPurchase, setPurchaseOpen, unlock } = useSession();
   const [sharing, setSharing] = useState(false);
-  const [choice, setChoice] = useState<PawId | null>(loadPawChoice);
   useCheckoutReturn();
   if (booting) return <Sky><span className="sr-only">Loading</span></Sky>;
   if (!view?.chart) return <Navigate to={pet.date ? '/preparing' : '/'} replace />;
   if (!view.compatibility) return <Navigate to="/bond" replace />;
   const c = view.compatibility;
-  const suggested = pawFor(view.species, view.summary?.personalityMatch), paw = choice ?? suggested;
+  const paw = pawFor(view.species, view.summary?.personalityMatch); // chosen automatically from the species and breed match
   const petName = pet.name.trim() || view.petName || 'Your pet';
   const ownerName = owner.name.trim() || view.ownerName || 'You';
   const fill = (t: string) => fillName(t, petName, c.placeholderToken);
@@ -34,8 +33,7 @@ export default function CompatibilityResult() {
           <h1 className="title">{ownerName} <span className="amp">&amp;</span> {petName}</h1>
         </div>
         <BondArt paw={paw} />
-        <PawPicker species={view.species} value={paw} onChange={(id) => { savePawChoice(id === suggested ? null : id); setChoice(id === suggested ? null : id); }} />
-        {c.percent != null && <><PercentRing value={c.percent} /><p className="ring-caption">A symbolic Hachi index, not a measurement.</p></>}
+        {c.percent != null && <PercentRing value={c.percent} />}
         <div className="card harmony">
           <p className="overline">Your relationship archetype</p>
           <h2 className="archetype center" data-testid="bond-title">{c.archetypeTitle}</h2>
