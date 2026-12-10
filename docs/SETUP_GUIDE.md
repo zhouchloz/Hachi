@@ -1,0 +1,97 @@
+# Setup guide: GitHub, Supabase, Stripe (test mode), Vercel preview
+
+Do the parts in this order. Never paste a secret key into a chat, an issue or a file in the repository:
+secrets go only into Vercel's Environment Variables screen.
+
+## 1. GitHub (done)
+
+`zhouchloz/hachi` was empty. It now has `main` (a placeholder README only) and `hachi-v2` (the application),
+with a pull request from `hachi-v2` into `main`. Merging that pull request is the step that would later put
+the new app on the production branch; leave it open until you approve the preview.
+
+If Claude ever loses push access: GitHub → your profile picture → Settings → Applications → Installed GitHub
+Apps → Claude → Configure → Repository access → Only select repositories → add `zhouchloz/hachi` → Save.
+
+## 2. Supabase
+
+You already have a project: **zhouchloz's Project**, region us-east-2 (Ohio), created 2026-12-10. That
+region is fine for a US-hosted Vercel project; a region cannot be changed later, only by making a new project.
+
+1. **Apply the schema.** Supabase dashboard → your project → SQL Editor → New query → paste the whole of
+   `supabase/migrations/0001_init.sql` → Run. It creates five tables: `readings`, `reading_sessions`,
+   `payments`, `webhook_events`, `entitlements`. (Claude can run this for you through the Supabase
+   connection if you say so.)
+2. **Security policies.** Nothing to add. The migration turns Row Level Security on for every table and
+   creates no policies, so the public (publishable/anon) key can read and write nothing. Only the server
+   uses the database, with the secret key. Check: Table Editor shows "RLS enabled" on all five tables, and
+   Authentication stays unused (no sign-in is required anywhere).
+3. **Find the two values.**
+   - Project URL: Settings → Data API (or the Connect button) → `https://<project-ref>.supabase.co`.
+   - Secret key: Settings → API Keys → Secret keys → copy the key that starts with `sb_secret_`. If the page
+     only shows legacy keys, the `service_role` key works too. Do **not** use the publishable/anon key.
+4. Keep that tab open for part 4.
+
+## 3. Stripe (test only)
+
+1. Sign in at dashboard.stripe.com. Use a **sandbox** (account picker, top left → Sandboxes → Create or open
+   one). Older accounts show a "Test mode" switch instead; either is fine. Do not activate live payments.
+2. **Product and price.** The server sets the name ("Full Hachi Reading") and the price ($2.88 USD, one time)
+   itself on every checkout, so a customer can never change the amount and no catalog product is required.
+   Creating a product in the dashboard is optional and would not be used by the app.
+3. **Payment methods.** Settings → Payments → Payment methods (in the sandbox): turn on Cards, Apple Pay and
+   Alipay. Apple Pay then appears on Stripe's hosted checkout page automatically in Safari on a device with
+   a card in Wallet; hosted Checkout needs no domain registration. Alipay appears when Stripe considers the
+   account and currency eligible.
+4. **Secret key.** Developers → API keys → Secret key → it must start with `sk_test_`. The app refuses a
+   `sk_live_` key unless `STRIPE_LIVE_APPROVED=yes` is set, which you should not set yet.
+5. **Webhook** (after part 4 gives you the preview address). Developers → Workbench → Webhooks → Create an
+   event destination → events: `checkout.session.completed`, `checkout.session.async_payment_succeeded`,
+   `checkout.session.async_payment_failed`, `checkout.session.expired`, `charge.refunded` → destination type
+   Webhook endpoint → URL `https://<your-preview-address>/api/webhooks/stripe` → Create. Open the new
+   destination and reveal the **signing secret** (`whsec_...`).
+
+## 4. Vercel preview
+
+1. vercel.com → your existing Hachi project → Settings → Git → Connect Git Repository → `zhouchloz/hachi`.
+   Keep the Production Branch as `main`. Connecting does not redeploy production, and `main` holds only a
+   README, so do not press "Redeploy" on `main`.
+2. Settings → Environment Variables. Add each of these for the **Preview** environment only:
+
+   | Name | Value |
+   |---|---|
+   | `SUPABASE_URL` | the project URL from 2.3 |
+   | `SUPABASE_SECRET_KEY` | the `sb_secret_...` key from 2.3 |
+   | `RECOVERY_CODE_SECRET` | a long random string (40+ characters). Never change it afterwards: recovery codes depend on it |
+   | `PAYMENT_PROVIDER` | `stripe` |
+   | `STRIPE_SECRET_KEY` | the `sk_test_...` key from 3.4 |
+   | `STRIPE_WEBHOOK_SECRET` | the `whsec_...` secret from 3.5 (add after creating the webhook) |
+
+   No variable starts with `VITE_` except the optional `VITE_SITE_LABEL`, so none of these reaches the browser.
+3. Deployments → the latest `hachi-v2` deployment → Redeploy (so it picks up the variables). Its address,
+   shown on that page, is the preview URL. Use the stable branch address (`...-git-hachi-v2-...vercel.app`)
+   for the Stripe webhook so it survives new deployments.
+4. **Deployment Protection.** Settings → Deployment Protection. If Vercel Authentication is on for previews,
+   Stripe's webhook calls are turned away before they reach the app and payments will never confirm. For
+   the test, either turn protection off for Preview, or add a Protection Bypass for Automation secret and
+   append `?x-vercel-protection-bypass=<secret>` to the webhook URL.
+5. Add `STRIPE_WEBHOOK_SECRET`, redeploy once more.
+
+## 5. Tests to run on the preview
+
+1. **Health.** Open `https://<preview>/api/health`. Expect `"payments":"stripe"` and `"store":"supabase"`.
+2. **Anonymous session.** Make a reading with no sign-in. Supabase → Table Editor → `readings` has one new
+   row with pillars but no birth date, time or place; `reading_sessions` has one row.
+3. **Successful payment.** Unlock → card `4242 4242 4242 4242`, any future date, any CVC. You return to the
+   reading, it says "Confirming your payment..." and then unlocks. `payments` shows `paid`, `entitlements`
+   has one row, Stripe → Webhooks shows a 200 delivery.
+4. **Declined payment.** Card `4000 0000 0000 0002`: Stripe shows the decline, nothing unlocks.
+5. **Cancelled payment.** Press the back arrow on Stripe's page: the app says the payment was cancelled.
+6. **Alipay.** Choose Alipay on the checkout page; Stripe's test page offers Authorize or Fail.
+7. **Survives refresh and restart.** Reload the page; redeploy the preview; the reading is still unlocked.
+8. **Recovery.** Copy the recovery code from the unlocked reading. Open the preview in a private window →
+   Restore Purchase → enter the code → the reading opens unlocked, without birth details.
+9. **No bypass.** In a fresh reading, open `https://<preview>/reading?checkout=success` without paying:
+   it must stay locked.
+10. **Refund.** Stripe → Payments → refund the test payment: the reading locks again.
+
+Live payments: not until you say so. That step is a separate checklist in `docs/PAYMENTS.md`.

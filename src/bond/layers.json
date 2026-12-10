@@ -1,0 +1,63 @@
+{
+ "canvas": [
+  1560,
+  848
+ ],
+ "hand": {
+  "file": "hand.webp",
+  "box": [
+   638,
+   139,
+   1560,
+   773
+  ]
+ },
+ "paws": {
+  "ginger-white": {
+   "label": "Ginger and white",
+   "file": "paw-ginger-white.webp"
+  },
+  "white": {
+   "label": "White",
+   "file": "paw-white.webp"
+  },
+  "cream": {
+   "label": "Cream",
+   "file": "paw-cream.webp"
+  },
+  "golden": {
+   "label": "Golden",
+   "file": "paw-golden.webp"
+  },
+  "brown-white": {
+   "label": "Brown and white",
+   "file": "paw-brown-white.webp"
+  },
+  "grey-white": {
+   "label": "Grey and white",
+   "file": "paw-grey-white.webp"
+  },
+  "black-white": {
+   "label": "Black and white",
+   "file": "paw-black-white.webp"
+  },
+  "grey": {
+   "label": "Grey",
+   "file": "paw-grey.webp"
+  },
+  "brown": {
+   "label": "Brown",
+   "file": "paw-brown.webp"
+  },
+  "black": {
+   "label": "Black",
+   "file": "paw-black.webp"
+  }
+ },
+ "pawBox": [
+  0,
+  375,
+  690,
+  832
+ ]
+}
