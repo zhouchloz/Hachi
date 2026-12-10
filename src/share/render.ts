@@ -6,7 +6,7 @@
 import { pillarOfGanzhi } from '../engine/bazi';
 import type { ChartIn, ReadingView } from '../lib/api';
 import { fillName } from './text';
-import { LAYERS, pawFile, type PawId } from '../bond/paws';
+import { LAYERS, PAW, pawFile, type PawId } from '../bond/paws';
 
 /** Standard sharing card size. */
 export const SIZES = { feed: [1080, 1350] } as const;
@@ -131,7 +131,7 @@ async function scene(paw: PawId): Promise<HTMLCanvasElement | null> {
   if (!bg) return null;
   const [c, x] = canvasOf(W, H);
   x.drawImage(bg, 0, 0, W, H);
-  if (pw) x.drawImage(pw, LAYERS.pawBox[0], LAYERS.pawBox[1]);
+  if (pw) { const b = PAW[paw].box; x.drawImage(pw, b[0], b[1], b[2] - b[0], b[3] - b[1]); }
   if (hd) x.drawImage(hd, LAYERS.hand.box[0], LAYERS.hand.box[1]);
   return c;
 }

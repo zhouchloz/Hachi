@@ -177,6 +177,15 @@ export async function handleApi(req: ApiRequest, env: Env): Promise<ApiResponse>
     if (env.payments.name !== want) return err(404, 'not_found', 'This payment provider is not active.');
     let ev: PaymentEvent;
     try { ev = env.payments.parseWebhook(req.rawBody, req.headers); } catch { return err(400, 'bad_signature', 'Signature check failed.'); }
+    if (ev.type === 'paid' && ev.providerSessionId && env.payments.confirmPaid) {
+      // do not trust the event's snapshot alone: ask the provider for the session as it stands now
+      const pay = await env.store.getPaymentBySession(ev.providerSessionId);
+      if (pay) {
+        let ok: boolean;
+        try { ok = await env.payments.confirmPaid(ev.providerSessionId, { paymentId: pay.id }); } catch { return err(502, 'provider_unreachable', 'Could not confirm the payment with the provider. It will be retried.'); }
+        if (!ok) return json(200, { received: true, result: 'unconfirmed' });
+      }
+    }
     return json(200, { received: true, result: await applyPaymentEvent(ev, env) });
   }
 

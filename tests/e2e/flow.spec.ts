@@ -391,12 +391,19 @@ test('share (premium): compatibility card with percentage and chosen paw, Full R
   await expect(page.getByText('Your full reading is unlocked.')).toBeVisible({ timeout: 10000 });
   await addOwner(page);
   await expect(page.getByTestId('bond-percent')).toHaveAttribute('aria-label', /^Compatibility \d{1,3} percent/);
-  // paw: suggested from the breed match, changeable through the small control, remembered on this device
-  const suggested = await page.getByTestId('bond-paw').getAttribute('data-paw');
-  await page.getByRole('button', { name: 'Change paw' }).click();
-  await page.getByRole('radio', { name: 'Black', exact: true }).click();
-  await expect(page.getByTestId('bond-paw')).toHaveAttribute('data-paw', 'black');
-  expect(suggested).not.toBe('black');
+  // paw: an illustrative default from the breed match (Cavalier -> dog golden); optional panel with the six dog paws
+  await expect(page.getByTestId('bond-paw')).toHaveAttribute('data-paw', 'dog-golden');
+  const percent = await page.getByTestId('bond-percent').getAttribute('aria-label'), title = await page.getByTestId('bond-title').textContent();
+  await page.getByRole('button', { name: 'Customize Paw' }).click();
+  const panel = page.getByRole('dialog');
+  await expect(panel.getByRole('radio')).toHaveCount(6);
+  await panel.getByRole('radio', { name: 'Black' }).click();
+  for (const el of await page.getByTestId('bond-paw').all()) await expect(el).toHaveAttribute('data-paw', 'dog-black');   // the page scene and the panel preview both update at once
+  await panel.getByRole('button', { name: 'Done' }).click();
+  await expect(page.getByTestId('bond-percent')).toHaveAttribute('aria-label', percent!); // the choice changes only the picture
+  await expect(page.getByTestId('bond-title')).toHaveText(title!);
+  await page.reload();
+  await expect(page.getByTestId('bond-paw')).toHaveAttribute('data-paw', 'dog-black');   // remembered for this session
   await page.getByRole('button', { name: 'Share Results' }).click();
   const dialog = page.getByRole('dialog');
   await expect(dialog.getByRole('button', { name: 'Compatibility' })).toHaveAttribute('aria-pressed', 'true');

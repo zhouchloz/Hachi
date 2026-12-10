@@ -1,8 +1,8 @@
 """Builds the layered compatibility scene from design/source/compatibility-touch.png.
 
-Output (public/assets/scenes/bond/): background.webp (title, hand and paw removed), hand.webp, paw-<id>.webp,
-and src/bond/layers.json with their positions. The paw variants are colour gradings of the one supplied paw
-painting: same drawing, same shape. They are provisional until dedicated paw artwork is supplied.
+Output (public/assets/scenes/bond/): background.webp (title, hand and paw removed) and hand.webp from
+design/source/compatibility-touch.png, and twelve paw-<id>.webp cut from design/source/paw-library.png at their
+original pixel size (never enlarged here), plus src/bond/layers.json with every layer's position on the scene.
 Needs: opencv-python-headless, scipy, pillow. Masks (design/source/*-mask.npy) were made once with a seeded GrabCut.
 Run: python3 scripts/build-bond-art.py
 """
@@ -31,42 +31,40 @@ def layer(mask, rgb=None):
     return Image.fromarray(np.dstack([src, (a * 255).astype(np.uint8)])[box[1]:box[3], box[0]:box[2]], 'RGBA'), box
 
 himg, hbox = layer(hand); himg.save(out + 'hand.webp', quality=95, method=6, exact=True)
-rgb = cv2.cvtColor(im, cv2.COLOR_BGR2RGB).astype(np.float32) / 255
-R, B = rgb[..., 0], rgb[..., 2]; mx = rgb.max(2); mn = rgb.min(2); sat = (mx - mn) / np.maximum(mx, 1e-3); lum = 0.299 * R + 0.587 * rgb[..., 1] + 0.114 * B
-xx = np.mgrid[0:H, 0:W][1]
-pads = paw & (lum < 0.70) & (R > B) & (sat > 0.22) & (xx > 400); pads = ndi.binary_opening(pads, iterations=2)
-lp, n = ndi.label(pads); sizes = ndi.sum(pads, lp, range(1, n + 1)); pads = np.isin(lp, [i + 1 for i, s in enumerate(sizes) if s > 900])
-pads = ndi.binary_fill_holes(ndi.binary_dilation(pads, iterations=4))
-padw = cv2.GaussianBlur(pads.astype(np.float32), (0, 0), 1.5)[..., None]
-patch = np.clip((sat - 0.10) / 0.30, 0, 1)[..., None]  # 0 = white fur, 1 = the orange patch
-shade = np.clip(lum / 0.97, 0, 1)[..., None]           # the painted light and shadow, kept as painted
 
-def tone(col, gamma=1.0):
-    c = np.array(col, np.float32) / 255; floor = 0.15 + 0.6 * float(c.mean())  # light colours keep their lightness
-    return c * (floor + (1 - floor) * shade ** gamma)
-def fur(base, patchcol):
-    w = rgb if base is None else tone(base)
-    return w if patchcol is None else w * (1 - patch) + tone(patchcol, 1.15) * patch
-def padcol(col):
-    if col is None: return rgb
-    pl = np.clip((lum - 0.2) / 0.45, 0, 1)[..., None]; c = np.array(col, np.float32) / 255; return c * (0.6 + 0.5 * pl)
-
-VARIANTS = {  # id: (label, fur base, patch colour, pad colour); None keeps the painting's own colour
-    'ginger-white': ('Ginger and white', None, None, None),
-    'white': ('White', None, (252, 246, 238), (238, 176, 184)),
-    'cream': ('Cream', (250, 238, 218), (246, 226, 196), (222, 160, 162)),
-    'golden': ('Golden', (246, 214, 160), (232, 176, 104), (92, 62, 54)),
-    'brown-white': ('Brown and white', None, (150, 98, 62), (92, 62, 54)),
-    'grey-white': ('Grey and white', None, (150, 152, 166), (238, 176, 184)),
-    'black-white': ('Black and white', None, (62, 58, 70), (70, 58, 66)),
-    'grey': ('Grey', (186, 188, 202), (150, 152, 166), (104, 96, 112)),
-    'brown': ('Brown', (176, 128, 92), (140, 92, 60), (86, 58, 52)),
-    'black': ('Black', (84, 80, 94), (58, 54, 66), (60, 50, 58)),
-}
+# ---- the twelve paws from the paw library sheet, at native resolution
+sheet = cv2.imread(D + 'design/source/paw-library.png'); SH, SW = sheet.shape[:2]
+sf = sheet.astype(np.float32); sb, sg, sr = sf[..., 0], sf[..., 1], sf[..., 2]
+syy, sxx = np.mgrid[0:SH, 0:SW].astype(np.float32)
+skyish = (sb > sr + 45) & (sr + sg + sb < 470) & (syy < 600)
+X = np.stack([np.ones_like(sxx), sxx / SW, syy / SH, (sxx / SW) ** 2, (syy / SH) ** 2, (sxx / SW) * (syy / SH)], -1)
+sky = np.zeros_like(sf)
+for c in range(3):
+    coef, *_ = np.linalg.lstsq(X[skyish], sf[..., c][skyish], rcond=None); sky[..., c] = X @ coef
+dist = np.sqrt(((sf - sky) ** 2).sum(2))
+soft = np.clip((dist - 16) / 38, 0, 1)
+ROWS = {'dog': (62, 272, ['golden', 'cream', 'black', 'chocolate', 'silver', 'multicolored'], ['Golden', 'Cream / White', 'Black', 'Chocolate', 'Silver / Grey', 'Multicolored']),
+        'cat': (368, 560, ['golden-tabby', 'cream', 'black', 'silver', 'brown-tabby', 'calico'], ['Golden Tabby', 'Cream / White', 'Black', 'Silver / Grey', 'Brown Tabby', 'Calico'])}
+COLS = [(12, 276), (276, 522), (522, 772), (772, 1018), (1018, 1262), (1262, 1524)]
+SCALE = 1.9            # scene units per sheet pixel: on a 390 px wide phone the paw is drawn at about 2 image pixels per CSS pixel
+TIP = (704, 396)       # where the top-right corner of every paw's box sits on the 1560 x 848 scene, next to the fingertips
 meta = {'canvas': [W, BOT - TOP], 'hand': {'file': 'hand.webp', 'box': hbox}, 'paws': {}}
-for vid, (label, base, pc, pad) in VARIANTS.items():
-    col = np.clip(fur(base, pc) * (1 - padw) + padcol(pad) * padw, 0, 1)
-    img, box = layer(paw, (col * 255).astype(np.uint8)); img.save(out + f'paw-{vid}.webp', quality=95, method=6, exact=True)
-    meta['paws'][vid] = {'label': label, 'file': f'paw-{vid}.webp'}; meta['pawBox'] = box
+for old in os.listdir(out):
+    if old.startswith('paw-'): os.remove(out + old)
+for species, (y0, y1, ids, labels) in ROWS.items():
+    for (x0, x1), pid, label in zip(COLS, ids, labels):
+        a = soft[y0:y1, x0:x1].copy()
+        lab, n = ndi.label(a > 0.5); sizes = ndi.sum(a > 0.5, lab, range(1, n + 1)); core = ndi.binary_fill_holes(lab == 1 + int(np.argmax(sizes)))
+        near = cv2.GaussianBlur(ndi.binary_dilation(core, iterations=14).astype(np.float32), (0, 0), 5)
+        a = np.clip(np.maximum(a * np.clip(near * 1.2, 0, 1), cv2.GaussianBlur(core.astype(np.float32), (0, 0), 0.8)), 0, 1)
+        ch, cw = a.shape; ry, rx = np.mgrid[0:ch, 0:cw]; a *= np.clip(np.minimum(np.minimum(rx, cw - 1 - rx), np.minimum(ry, ch - 1 - ry)) / 12.0, 0, 1)  # no cut edge where a halo meets its cell border
+        A = a[..., None]; cell = sf[y0:y1, x0:x1]; bgc = sky[y0:y1, x0:x1]
+        col = np.clip(np.where(A > 0.15, (cell - (1 - A) * bgc) / np.maximum(A, 0.15), cell), 0, 255)   # take the sky tint out of soft edges
+        ys, xs = np.where(a > 0.03); bx = (xs.min(), ys.min(), xs.max() + 1, ys.max() + 1)
+        rgba = np.dstack([col[..., ::-1], a * 255]).astype(np.uint8)[bx[1]:bx[3], bx[0]:bx[2]]
+        name = f'paw-{species}-{pid}.webp'; Image.fromarray(rgba, 'RGBA').save(out + name, quality=97, method=6, exact=True)
+        w, h = (bx[2] - bx[0]) * SCALE, (bx[3] - bx[1]) * SCALE
+        meta['paws'][f'{species}-{pid}'] = {'species': species, 'label': label, 'file': name, 'px': [int(bx[2] - bx[0]), int(bx[3] - bx[1])],
+                                           'box': [round(TIP[0] - w), TIP[1], TIP[0], round(TIP[1] + h)]}
 json.dump(meta, open(D + 'src/bond/layers.json', 'w'), indent=1)
-print('built', len(VARIANTS), 'paws')
+print('built', len(meta['paws']), 'paws:', {k: v['px'] for k, v in meta['paws'].items()})

@@ -10,7 +10,7 @@ export default function Welcome() {
     <Sky mountains>
       <section className="screen welcome">
         <div className="hero">
-          <img src={asset('scenes/hero-card.webp')} width={978} height={1302} fetchPriority="high" alt="Hachi, a Shiba Inu, looking up at a glowing full moon among cherry blossoms and stars, with the handwritten Hachi logo" />
+          <img src={asset('scenes/hero.webp')} width={968} height={1292} fetchPriority="high" alt="Hachi, a Shiba Inu, looking up at a glowing full moon among cherry blossoms and stars, with the handwritten Hachi logo" />
         </div>
         <div className="welcome-copy">
           <h1 className="display">Your pet has secrets.</h1>

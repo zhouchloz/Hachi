@@ -314,6 +314,32 @@ h1,h2,h3,h4,p,dl,dd{margin:0}
 .wheel-sep{font:600 28px/204px var(--font-serif);color:var(--ink)}
 .wheel-now{font:600 30px/1.2 var(--font-serif);color:var(--title-violet);font-variant-numeric:tabular-nums;margin-bottom:var(--space-3)}
 
+/* homepage: the illustration has no frame. Its sky fades out on all four sides (baked into hero.webp) over a
+   backdrop painted in the illustration's own edge colours, which then dissolves into the page below it. */
+.welcome{padding-top:0}
+.hero,.hero-in{-webkit-mask-image:none;mask-image:none}
+.hero{position:relative;display:flex;justify-content:center;margin-top:-48px;padding:calc(48px + max(var(--space-3),env(safe-area-inset-top))) 0 0;
+  background:linear-gradient(180deg,#393c8c 0%,#393c8c 3%,#414599 13%,#5556a2 26%,#5f60b0 39%,#6867b7 51%,#7a72c4 62%,#7369c1 74%,#5257a0 86%,#5c60ab 100%)}
+.hero::after{content:"";position:absolute;left:0;right:0;top:100%;height:210px;pointer-events:none;
+  background:linear-gradient(180deg,#5c60ab 0%,rgba(92,96,171,.85) 25%,rgba(92,96,171,.45) 60%,rgba(92,96,171,0) 100%)}
+.hero img{position:relative;z-index:1;display:block;width:auto;height:auto;max-width:100%;max-height:min(58vh,600px);aspect-ratio:968/1292;object-fit:contain}
+@media (min-width:560px) and (min-height:620px){.hero img{height:auto}}
+.welcome-copy{position:relative;z-index:1;margin-top:var(--space-2)}
+.welcome .cta{position:relative;z-index:1}
+
+/* time picker: two scrolling columns, 24-hour */
+.field--button{width:100%;cursor:pointer;font:400 16px/24px var(--font-sans);color:var(--ink);text-align:left}
+.field--button.is-empty span{color:var(--ink-muted)}
+.wheels{display:flex;justify-content:center;align-items:flex-end;gap:var(--space-3);margin:var(--space-4) 0 var(--space-2)}
+.wheel-col{display:flex;flex-direction:column;align-items:center;gap:var(--space-2)}
+.wheel{position:relative;width:92px;height:204px;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;border-radius:var(--radius-md);background:var(--glass-field);border:1px solid var(--glass-edge);padding:80px 0;scrollbar-width:none}
+.wheel::-webkit-scrollbar{display:none}
+.wheel:focus-visible{outline:2px solid var(--title-violet);outline-offset:2px}
+.wheel-opt{height:44px;display:flex;align-items:center;justify-content:center;scroll-snap-align:center;font:500 20px/1 var(--font-sans);font-variant-numeric:tabular-nums;color:var(--ink-soft);cursor:pointer;border-radius:12px;margin:0 8px}
+.wheel-opt[aria-selected="true"]{background:var(--glass-button);color:var(--ivory);font-weight:700;font-size:22px}
+.wheel-sep{font:600 28px/204px var(--font-serif);color:var(--ink)}
+.wheel-now{font:600 30px/1.2 var(--font-serif);color:var(--title-violet);font-variant-numeric:tabular-nums;margin-bottom:var(--space-3)}
+
 /* homepage: the supplied card artwork, whole and unmasked (it carries its own border and logo) */
 .welcome{padding-top:max(var(--space-4),env(safe-area-inset-top))}
 .hero,.hero-in{-webkit-mask-image:none;mask-image:none}
@@ -330,9 +356,10 @@ h1,h2,h3,h4,p,dl,dd{margin:0}
 .bond .titleblock{position:relative;z-index:1}
 .pawpick{display:flex;flex-direction:column;align-items:center;gap:var(--space-2);margin-top:-10px}
 .pawpick-toggle{font-size:12.5px;opacity:.85}
-.pawpick-row{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;padding:10px 14px;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(253,233,184,.45)}
-.pawdot{width:26px;height:26px;border-radius:50%;border:1.5px solid rgba(255,255,255,.85);cursor:pointer;padding:0;box-shadow:0 1px 4px rgba(43,42,94,.3)}
-.pawdot[aria-checked="true"]{outline:2px solid var(--gold-200);outline-offset:2px}
+.pawgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:var(--space-4) 0}
+.pawtile{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px 8px;border-radius:var(--radius-md);cursor:pointer;background:linear-gradient(160deg,#7a78c4,#5f62ad);border:1.5px solid rgba(255,255,255,.55);font:600 12.5px/16px var(--font-sans);color:var(--ivory)}
+.pawtile img{width:100%;height:auto;max-width:112px}
+.pawtile[aria-checked="true"]{border-color:var(--gold-200);box-shadow:0 0 0 2px var(--gold-200),0 0 16px rgba(253,233,184,.6)}
 .ring-pct{position:relative;width:148px;height:148px;margin:0 auto;filter:drop-shadow(0 0 14px rgba(253,233,184,.55))}
 .ring-pct svg{width:100%;height:100%}
 .ring-track{fill:none;stroke:rgba(255,255,255,.22);stroke-width:3}
@@ -352,3 +379,6 @@ h1,h2,h3,h4,p,dl,dd{margin:0}
 .peek-card .sub{color:var(--ink-soft);font-size:14px;line-height:20px;margin:2px 0 8px}
 .peek-card .archetype-head{color:var(--title-violet);text-shadow:none;font-size:26px;line-height:32px}
 .peek-card .portrait-note{font-size:12.5px;line-height:18px;color:var(--ink-soft);margin:0 0 6px}
+
+/* paw panel: a live copy of the scene, so each choice is seen at once */
+.sheet .bondart{margin:var(--space-3) 0 0;border-radius:18px;-webkit-mask-image:none;mask-image:none}

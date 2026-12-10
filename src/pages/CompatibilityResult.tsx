@@ -34,7 +34,7 @@ export default function CompatibilityResult() {
           <h1 className="title">{ownerName} <span className="amp">&amp;</span> {petName}</h1>
         </div>
         <BondArt paw={paw} />
-        <PawPicker value={paw} suggested={suggested} onChange={(id) => { savePawChoice(id); setChoice(id); }} />
+        <PawPicker species={view.species} value={paw} onChange={(id) => { savePawChoice(id === suggested ? null : id); setChoice(id === suggested ? null : id); }} />
         {c.percent != null && <><PercentRing value={c.percent} /><p className="ring-caption">A symbolic Hachi index, not a measurement.</p></>}
         <div className="card harmony">
           <p className="overline">Your relationship archetype</p>

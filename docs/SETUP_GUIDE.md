@@ -50,6 +50,25 @@ region is fine for a US-hosted Vercel project; a region cannot be changed later,
    Webhook endpoint → URL `https://<your-preview-address>/api/webhooks/stripe` → Create. Open the new
    destination and reveal the **signing secret** (`whsec_...`).
 
+### Stripe's own plan for Hachi (2026-12-10)
+
+Stripe's implementation planner was run against the "Hachi sandbox" account with this business description. It
+recommends what the app already does: a Stripe-hosted Checkout Session in `payment` mode, opened by redirect, with the
+order fulfilled only from a verified `checkout.session.completed` webhook. Compared with its production checklist:
+
+| Planner requirement | Hachi |
+|---|---|
+| Record the operation before calling Stripe; stable idempotency key | Yes: a `payments` row is written first and its id is the idempotency key |
+| Verify webhooks on the raw body | Yes (HMAC check written by hand, not Stripe's SDK helper; switching to the SDK is a possible hardening) |
+| Find the record by your own reference on the Stripe object | Yes: `metadata.payment_id` and the stored session id |
+| Re-read the object from Stripe instead of trusting the event, and check the amount | **Added today:** the session is fetched and must be `paid`, ours, and $2.88 before anything unlocks |
+| Duplicate, late and early webhooks | Yes: events are claimed once; a provider outage answers 502 so Stripe retries |
+| Link, dynamic payment methods, Adaptive Pricing | Payment methods are not hard-coded, so the Dashboard settings decide; turn on Link and Adaptive Pricing there |
+| Create a Product with a Price | Not used: the price is sent inline by the server. Equivalent for one product; a catalog Price only adds Dashboard reporting |
+
+Open decision for the owner: **Managed Payments** (Stripe acts as merchant of record for digital goods and handles tax,
+fraud and disputes for an extra 3.5% fee, subject to eligibility). The planner offered it; it was left off.
+
 ## 4. Vercel preview
 
 1. vercel.com → your existing Hachi project → Settings → Git → Connect Git Repository → `zhouchloz/hachi`.

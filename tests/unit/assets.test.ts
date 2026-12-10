@@ -40,7 +40,7 @@ test('all 120 Day Pillar matches resolve to an existing file or to nothing', () 
   expect(withArt).toBe(38 + 24);
 });
 test('scene and element art used by the screens exists', () => {
-  for (const f of ['scenes/hero-card.webp', 'scenes/sleeping.webp', 'scenes/bond/background.webp', 'scenes/bond/hand.webp', 'scenes/bond/paw-ginger-white.webp', 'scenes/mountains.png', 'scenes/wordmark.svg',
+  for (const f of ['scenes/hero.webp', 'scenes/sleeping.webp', 'scenes/bond/background.webp', 'scenes/bond/hand.webp', 'scenes/bond/paw-dog-golden.webp', 'scenes/bond/paw-cat-calico.webp', 'scenes/mountains.png', 'scenes/wordmark.svg',
     'elements/orb-wood-mu.png', 'elements/orb-fire-huo.png', 'elements/orb-earth-tu.png', 'elements/orb-metal-jin.png', 'elements/orb-water-shui.png'])
     expect(existsSync(new URL('assets/' + f, root)), f).toBe(true);
 });

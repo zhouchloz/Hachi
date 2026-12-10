@@ -13,6 +13,12 @@ export interface PaymentProvider {
   createCheckout(req: CheckoutRequest): Promise<{ providerSessionId: string; url: string }>;
   /** Verifies the signature over the raw body and normalises the event. Throws on a bad signature. */
   parseWebhook(rawBody: string, headers: Record<string, string | undefined>): PaymentEvent;
+  /**
+   * Optional second check before a payment is treated as paid: asks the provider for the session's current state
+   * instead of trusting the event's snapshot. Returns false when the session is not paid or not ours. Throws when the
+   * provider cannot be reached, so the webhook answers with an error and is retried.
+   */
+  confirmPaid?(providerSessionId: string, expect: { paymentId: string }): Promise<boolean>;
 }
 const hmac = (secret: string, data: string) => createHmac('sha256', secret).update(data).digest('hex');
 const enc = new TextEncoder();
@@ -50,7 +56,18 @@ export class MockProvider implements PaymentProvider {
 
 export class StripeProvider implements PaymentProvider {
   name = 'stripe' as const;
-  constructor(private secretKey: string, private webhookSecret: string) {}
+  constructor(private secretKey: string, private webhookSecret: string, private http: typeof fetch = fetch) {}
+  async confirmPaid(providerSessionId: string, expect: { paymentId: string }) {
+    const res = await this.http(`https://api.stripe.com/v1/checkout/sessions/${encodeURIComponent(providerSessionId)}`, { headers: { Authorization: `Bearer ${this.secretKey}` } });
+    if (!res.ok) throw new Error(`stripe ${res.status} while confirming the session`);
+    const s = await res.json();
+    if (s.payment_status !== 'paid' || s.mode !== 'payment' || s.metadata?.payment_id !== expect.paymentId) return false;
+    // the price is set by this server; where Stripe reports it in USD it must be exactly the product's amount
+    if (s.currency === PRODUCT.currency && s.amount_total !== PRODUCT.amount) return false;
+    const conv = s.currency_conversion; // Adaptive Pricing: the customer paid in a local currency
+    if (s.currency !== PRODUCT.currency && conv?.source_currency === PRODUCT.currency && conv.amount_total != null && Number(conv.amount_total) !== PRODUCT.amount) return false;
+    return true;
+  }
   async createCheckout(req: CheckoutRequest) {
     const form = new URLSearchParams({
       mode: 'payment', success_url: req.successUrl, cancel_url: req.cancelUrl, client_reference_id: req.readingId,
@@ -59,7 +76,7 @@ export class StripeProvider implements PaymentProvider {
       'line_items[0][price_data][product_data][name]': PRODUCT.name, 'line_items[0][price_data][product_data][description]': PRODUCT.description,
       // payment methods are not listed here: Stripe offers what the account has enabled (cards, Apple Pay, Alipay where eligible)
     });
-    const res = await fetch('https://api.stripe.com/v1/checkout/sessions', { method: 'POST', headers: { Authorization: `Bearer ${this.secretKey}`, 'Content-Type': 'application/x-www-form-urlencoded', 'Idempotency-Key': req.paymentId }, body: form });
+    const res = await this.http('https://api.stripe.com/v1/checkout/sessions', { method: 'POST', headers: { Authorization: `Bearer ${this.secretKey}`, 'Content-Type': 'application/x-www-form-urlencoded', 'Idempotency-Key': req.paymentId }, body: form });
     const json = await res.json();
     if (!res.ok) throw new Error(`stripe ${res.status}: ${json?.error?.message ?? 'error'}`);
     return { providerSessionId: json.id as string, url: json.url as string };

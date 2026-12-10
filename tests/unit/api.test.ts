@@ -289,3 +289,39 @@ test('health reports the active provider and versions', async () => {
   const h = (await call('GET', '/api/health')).body as any;
   expect(h).toMatchObject({ ok: true, payments: 'mock' }); expect(h.libraryVersion).toContain('compat-'); expect(h.methodVersion).toMatch(/^\d+\.\d+\.\d+$/);
 });
+
+test('Stripe end to end with Stripe mocked: checkout, signed webhook, session re-checked with Stripe before unlocking', async () => {
+  const sessions: Record<string, any> = {}; let down = false; const calls: string[] = [];
+  const http = (async (url: any, init?: any) => {
+    calls.push(`${init?.method ?? 'GET'} ${String(url).replace('https://api.stripe.com', '')}`);
+    if (down) return { ok: false, status: 503, json: async () => ({}) } as any;
+    if (init?.method === 'POST') { const f = new URLSearchParams(String(init.body)); const id = 'cs_test_' + Object.keys(sessions).length;
+      expect(f.get('line_items[0][price_data][unit_amount]')).toBe('288'); expect(f.get('line_items[0][price_data][currency]')).toBe('usd'); expect(f.get('mode')).toBe('payment'); expect(f.get('payment_method_types[0]')).toBeNull();
+      sessions[id] = { id, mode: 'payment', payment_status: 'unpaid', currency: 'usd', amount_total: 288, metadata: { payment_id: f.get('metadata[payment_id]') } };
+      return { ok: true, status: 200, json: async () => ({ id, url: 'https://checkout.stripe.com/c/pay/' + id }) } as any; }
+    const id = String(url).split('/').pop()!; return { ok: true, status: 200, json: async () => sessions[id] } as any;
+  }) as typeof fetch;
+  env = { ...env, payments: new StripeProvider('sk_test_x', 'whsec_t', http) };
+  const hook = (type: string, object: any, id = 'evt_' + type) => { const raw = JSON.stringify({ id, type, data: { object } }); return call('POST', '/api/webhooks/stripe', { raw, headers: { 'stripe-signature': signTimestamped(raw, 'whsec_t') } }); };
+  const t = await session(); await reading(t);
+  const co = await call('POST', '/api/checkout', { token: t, body: { returnPath: '/reading' } });
+  expect((co.body as any).url).toContain('checkout.stripe.com');
+  const cs = Object.keys(sessions)[0];
+  // a "completed" event while Stripe still says unpaid (or a forged snapshot) unlocks nothing
+  expect(((await hook('checkout.session.completed', { id: cs, payment_status: 'paid', payment_intent: 'pi_1' }, 'evt_early')).body as any).result).toBe('unconfirmed');
+  expect(((await call('GET', '/api/reading', { token: t })).body as any).premium).toBe(false);
+  // Stripe unreachable: answer with an error so Stripe retries; nothing is marked processed
+  sessions[cs].payment_status = 'paid'; down = true;
+  expect((await hook('checkout.session.completed', { id: cs, payment_status: 'paid', payment_intent: 'pi_1' }, 'evt_real')).status).toBe(502);
+  expect(((await call('GET', '/api/reading', { token: t })).body as any).premium).toBe(false);
+  down = false;
+  expect(((await hook('checkout.session.completed', { id: cs, payment_status: 'paid', payment_intent: 'pi_1' }, 'evt_real')).body as any).result).toBe('applied');
+  expect(((await call('GET', '/api/reading', { token: t })).body as any).premium).toBe(true);
+  expect(((await hook('checkout.session.completed', { id: cs, payment_status: 'paid', payment_intent: 'pi_1' }, 'evt_real')).body as any).result).toBe('duplicate');
+  // a session whose amount is not the product's is refused
+  const t2 = await session(); await reading(t2); await call('POST', '/api/checkout', { token: t2, body: { returnPath: '/reading' } });
+  const cs2 = Object.keys(sessions)[1]; Object.assign(sessions[cs2], { payment_status: 'paid', amount_total: 1 });
+  expect(((await hook('checkout.session.completed', { id: cs2, payment_status: 'paid' }, 'evt_cheap')).body as any).result).toBe('unconfirmed');
+  expect(((await call('GET', '/api/reading', { token: t2 })).body as any).premium).toBe(false);
+  expect(calls.some((c) => c.startsWith('GET /v1/checkout/sessions/cs_test_0'))).toBe(true);
+});

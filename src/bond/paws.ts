@@ -1,43 +1,56 @@
 /**
- * Paw selection for the compatibility scene. Assets are pre-rendered files in public/assets/scenes/bond/
- * (built by scripts/build-bond-art.py). The paw is chosen from the species and the Day Pillar breed match;
- * the user can override it, and that choice is remembered on this device only.
+ * Paw selection for the compatibility scene. The twelve paws are the owner's watercolour paw library, cut from
+ * design/source/paw-library.png by scripts/build-bond-art.py and stored at their original pixel size.
  *
- * To add real paw artwork (other shapes, fur textures, pad colours): draw it on the same 1560 x 848 canvas
- * position as the existing paw, save it as paw-<id>.webp, add it to layers.json and map breeds to it here.
+ * The default paw is an illustrative guess from the species and the Day Pillar breed match. It is not a claim about
+ * the real pet. The user may pick another; that choice is free, changes nothing in the calculation, and is remembered
+ * on this device for the current anonymous reading session only.
  */
 import layers from './layers.json';
 
 export type PawId = keyof typeof layers.paws;
-export const PAWS = Object.entries(layers.paws).map(([id, p]) => ({ id: id as PawId, label: p.label, file: p.file }));
-export const LAYERS = { canvas: layers.canvas as [number, number], hand: layers.hand as { file: string; box: number[] }, pawBox: layers.pawBox as number[] };
-/** Swatch shown in the picker: [fur, pad]. */
-export const SWATCH: Record<PawId, [string, string]> = {
-  'ginger-white': ['#f2b56a', '#7a4f45'], white: ['#fdf8f1', '#eeb0b8'], cream: ['#f6e6c8', '#dea0a2'], golden: ['#e8b068', '#5c3e36'], 'brown-white': ['#96623e', '#5c3e36'],
-  'grey-white': ['#9698a6', '#eeb0b8'], 'black-white': ['#3e3a46', '#463a42'], grey: ['#babcca', '#686070'], brown: ['#b0805c', '#563a34'], black: ['#54505e', '#3c323a'],
+export type PawSpecies = 'dog' | 'cat';
+export interface Paw { id: PawId; species: PawSpecies; label: string; file: string; box: number[]; px: number[] }
+export const PAWS: Paw[] = Object.entries(layers.paws).map(([id, p]) => ({ id: id as PawId, species: p.species as PawSpecies, label: p.label, file: p.file, box: p.box, px: p.px }));
+export const PAW: Record<PawId, Paw> = Object.fromEntries(PAWS.map((p) => [p.id, p])) as Record<PawId, Paw>;
+export const LAYERS = { canvas: layers.canvas as [number, number], hand: layers.hand as { file: string; box: number[] } };
+/** The six paws offered for a species. "Other" pets may choose from all twelve. */
+export const pawsFor = (species: string): Paw[] => (species === 'dog' || species === 'cat' ? PAWS.filter((p) => p.species === species) : PAWS);
+
+const DEFAULT: Record<string, PawId> = { dog: 'dog-golden', cat: 'cat-cream', other: 'dog-cream' };
+/** Every dog breed named by the Day Pillar library (and the other portraits in the project) -> default paw. */
+export const DOG_BREED_PAW: Record<string, PawId> = {
+  'afghan hound': 'dog-cream', akita: 'dog-golden', 'australian shepherd': 'dog-multicolored', 'basset hound': 'dog-multicolored', 'belgian malinois': 'dog-chocolate',
+  'belgian tervuren': 'dog-chocolate', 'bernese mountain dog': 'dog-multicolored', 'border collie': 'dog-black', 'cavalier king charles spaniel': 'dog-golden',
+  'cocker spaniel': 'dog-golden', 'doberman pinscher': 'dog-black', doberman: 'dog-black', 'german shepherd': 'dog-chocolate', 'golden retriever': 'dog-golden',
+  'great pyrenees': 'dog-cream', 'italian greyhound': 'dog-silver', 'labrador retriever': 'dog-golden', newfoundland: 'dog-black', poodle: 'dog-cream', 'standard poodle': 'dog-cream',
+  'rhodesian ridgeback': 'dog-chocolate', rottweiler: 'dog-black', 'saint bernard': 'dog-multicolored', saluki: 'dog-cream', samoyed: 'dog-cream', 'shetland sheepdog': 'dog-multicolored',
+  'shiba inu': 'dog-golden', 'siberian husky': 'dog-silver', vizsla: 'dog-chocolate', whippet: 'dog-silver',
+  // portraits in the project that no Day Pillar entry names today
+  beagle: 'dog-multicolored', 'bichon frise': 'dog-cream', boxer: 'dog-chocolate', chihuahua: 'dog-golden', corgi: 'dog-golden', dachshund: 'dog-chocolate', dalmatian: 'dog-multicolored',
+  'french bulldog': 'dog-cream', maltese: 'dog-cream', 'miniature schnauzer': 'dog-silver', pomeranian: 'dog-golden', pug: 'dog-cream', 'yorkshire terrier': 'dog-chocolate',
 };
-const DEFAULT: Record<string, PawId> = { dog: 'ginger-white', cat: 'white', other: 'cream' };
-/** Day Pillar breed match (lower case) -> paw. Coat colours follow the breed portraits. */
-const BY_BREED: Record<string, PawId> = {
-  // dogs
-  akita: 'ginger-white', 'shiba inu': 'ginger-white', corgi: 'ginger-white',
-  samoyed: 'white', maltese: 'white', 'bichon frise': 'white', 'great pyrenees': 'white',
-  'golden retriever': 'golden', 'labrador retriever': 'golden', 'cocker spaniel': 'golden', vizsla: 'golden', pomeranian: 'golden',
-  poodle: 'cream', 'standard poodle': 'cream', 'afghan hound': 'cream', saluki: 'cream', pug: 'cream', 'french bulldog': 'cream',
-  'siberian husky': 'grey-white', 'australian shepherd': 'grey-white', 'miniature schnauzer': 'grey-white', 'italian greyhound': 'grey-white', whippet: 'grey-white',
-  'border collie': 'black-white', 'bernese mountain dog': 'black-white', dalmatian: 'black-white', 'shetland sheepdog': 'brown-white',
-  'cavalier king charles spaniel': 'brown-white', beagle: 'brown-white', 'saint bernard': 'brown-white', 'basset hound': 'brown-white',
-  'german shepherd': 'brown', 'belgian malinois': 'brown', 'belgian tervuren': 'brown', 'rhodesian ridgeback': 'brown', dachshund: 'brown', boxer: 'brown', chihuahua: 'brown', 'yorkshire terrier': 'brown',
-  rottweiler: 'black', doberman: 'black', 'doberman pinscher': 'black', newfoundland: 'black',
-  // cats
-  ragdoll: 'cream', birman: 'cream', persian: 'white', 'turkish angora': 'white',
-  siamese: 'brown', 'maine coon': 'brown', bengal: 'golden', abyssinian: 'golden', 'savannah cat': 'golden', savannah: 'golden', siberian: 'brown', 'norwegian forest cat': 'brown',
-  'british shorthair': 'grey', 'russian blue': 'grey', 'scottish fold': 'grey-white', 'oriental shorthair': 'black',
+export const CAT_BREED_PAW: Record<string, PawId> = {
+  abyssinian: 'cat-golden-tabby', bengal: 'cat-brown-tabby', birman: 'cat-cream', 'british shorthair': 'cat-silver', 'maine coon': 'cat-brown-tabby', 'norwegian forest cat': 'cat-brown-tabby',
+  'oriental shorthair': 'cat-black', persian: 'cat-cream', ragdoll: 'cat-cream', 'russian blue': 'cat-silver', 'savannah cat': 'cat-golden-tabby', savannah: 'cat-golden-tabby',
+  'scottish fold': 'cat-silver', siamese: 'cat-cream', siberian: 'cat-brown-tabby', 'turkish angora': 'cat-cream',
+  // coat-type portraits in the project
+  'american shorthair': 'cat-silver', 'black cat': 'cat-black', calico: 'cat-calico', 'cream longhair': 'cat-cream', 'gray tabby': 'cat-silver', 'gray white bicolor': 'cat-silver',
+  'orange tabby': 'cat-golden-tabby', 'orange white bicolor': 'cat-golden-tabby', tuxedo: 'cat-black', 'white cat': 'cat-cream',
 };
 export function pawFor(species: string, breedMatch: string | null | undefined): PawId {
-  return BY_BREED[(breedMatch ?? '').trim().toLowerCase()] ?? DEFAULT[species] ?? 'cream';
+  const key = (breedMatch ?? '').trim().toLowerCase();
+  if (species === 'dog') return DOG_BREED_PAW[key] ?? DEFAULT.dog;
+  if (species === 'cat') return CAT_BREED_PAW[key] ?? DEFAULT.cat;
+  return DEFAULT.other;
 }
-const KEY = 'hachi.paw.v1';
-export function loadPawChoice(): PawId | null { try { const v = localStorage.getItem(KEY); return v && v in layers.paws ? (v as PawId) : null; } catch { return null; } }
-export function savePawChoice(id: PawId | null) { try { if (id) localStorage.setItem(KEY, id); else localStorage.removeItem(KEY); } catch { /* private mode: the choice lasts for this visit only */ } }
+const KEY = 'hachi.paw.v2', TOKEN_KEY = 'hachi.token.v1';
+/** The session the choice belongs to: a short prefix of the anonymous token, so a new reading starts with its own default. */
+const sessionTag = () => { try { return (localStorage.getItem(TOKEN_KEY) ?? '').slice(0, 16); } catch { return ''; } };
+export function loadPawChoice(): PawId | null {
+  try { const v = JSON.parse(localStorage.getItem(KEY) ?? 'null'); return v && v.s === sessionTag() && v.paw in layers.paws ? (v.paw as PawId) : null; } catch { return null; }
+}
+export function savePawChoice(id: PawId | null) {
+  try { if (id) localStorage.setItem(KEY, JSON.stringify({ s: sessionTag(), paw: id })); else localStorage.removeItem(KEY); } catch { /* private mode: the choice lasts for this visit only */ }
+}
 export const pawFile = (id: PawId) => `scenes/bond/${layers.paws[id].file}`;
