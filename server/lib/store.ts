@@ -59,8 +59,9 @@ export class MemoryStore implements Store {
 export class SupabaseStore implements Store {
   readonly kind = 'supabase' as const;
   constructor(private url: string, private key: string) {}
+  // New secret keys (sb_secret_...) go in the apikey header alone; legacy service_role JWTs are also sent as a bearer token.
   private async q(path: string, init: RequestInit = {}) {
-    const res = await fetch(`${this.url}/rest/v1/${path}`, { ...init, headers: { apikey: this.key, Authorization: `Bearer ${this.key}`, 'Content-Type': 'application/json', ...(init.headers ?? {}) } });
+    const res = await fetch(`${this.url}/rest/v1/${path}`, { ...init, headers: { apikey: this.key, ...(this.key.startsWith('eyJ') ? { Authorization: `Bearer ${this.key}` } : {}), 'Content-Type': 'application/json', ...(init.headers ?? {}) } });
     if (!res.ok && res.status !== 409) throw new Error(`store ${res.status}: ${await res.text()}`);
     return res;
   }

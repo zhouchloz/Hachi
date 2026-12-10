@@ -61,3 +61,7 @@ alter table reading_sessions enable row level security;
 alter table payments enable row level security;
 alter table webhook_events enable row level security;
 alter table entitlements enable row level security;
+
+-- Belt and braces: besides row level security with no policies, the public roles hold no privileges at all on these
+-- tables. Only the server's secret key (service_role) can reach them.
+revoke all on table readings, reading_sessions, payments, webhook_events, entitlements from anon, authenticated;

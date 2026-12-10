@@ -12,24 +12,33 @@ the new app on the production branch; leave it open until you approve the previe
 If Claude ever loses push access: GitHub → your profile picture → Settings → Applications → Installed GitHub
 Apps → Claude → Configure → Repository access → Only select repositories → add `zhouchloz/hachi` → Save.
 
-## 2. Supabase
+## 2. Supabase (schema applied on 2026-12-10)
 
-You already have a project: **zhouchloz's Project**, region us-east-2 (Ohio), created 2026-12-10. That
-region is fine for a US-hosted Vercel project; a region cannot be changed later, only by making a new project.
+Project: **zhouchloz's Project**, region us-east-2 (Ohio). The public schema was empty (no tables, no migrations), so
+nothing was overwritten. `supabase/migrations/0001_init.sql` was applied as migration `hachi_v2_init`.
 
-1. **Apply the schema.** Supabase dashboard → your project → SQL Editor → New query → paste the whole of
-   `supabase/migrations/0001_init.sql` → Run. It creates five tables: `readings`, `reading_sessions`,
-   `payments`, `webhook_events`, `entitlements`. (Claude can run this for you through the Supabase
-   connection if you say so.)
-2. **Security policies.** Nothing to add. The migration turns Row Level Security on for every table and
-   creates no policies, so the public (publishable/anon) key can read and write nothing. Only the server
-   uses the database, with the secret key. Check: Table Editor shows "RLS enabled" on all five tables, and
-   Authentication stays unused (no sign-in is required anywhere).
-3. **Find the two values.**
-   - Project URL: Settings → Data API (or the Connect button) → `https://<project-ref>.supabase.co`.
-   - Secret key: Settings → API Keys → Secret keys → copy the key that starts with `sb_secret_`. If the page
-     only shows legacy keys, the `service_role` key works too. Do **not** use the publishable/anon key.
-4. Keep that tab open for part 4.
+Verified in the database afterwards:
+
+| Check | Result |
+|---|---|
+| Tables | `readings`, `reading_sessions`, `payments`, `webhook_events`, `entitlements` |
+| Row Level Security | on for all five, with no policies, so the public key matches no rows |
+| Privileges of the public roles (`anon`, `authenticated`) | none: select and insert are both denied on every table |
+| Privileges of the server role (`service_role`) | select, insert, update on every table |
+| A full write path (reading, session, payment, webhook event, entitlement) | inserted and then deleted again; the tables are empty |
+
+Supabase's security advisor also lists a function `public.rls_auto_enable()` that was already in the project before this
+migration. It is not part of Hachi and was left untouched.
+
+What only you can do, because it involves a secret:
+
+1. Project URL: Settings → Data API (or the Connect button) → `https://<project-ref>.supabase.co`.
+2. Secret key: Settings → API Keys → Secret keys → copy the key that starts with `sb_secret_`. If the page only shows
+   legacy keys, the `service_role` key works too. Do **not** use the publishable/anon key.
+3. Put both into Vercel in part 4. Never paste them into a chat.
+
+The app connects the database to anonymous sessions, payment verification and recovery codes by itself as soon as
+those two variables exist: `/api/health` then reports `"store":"supabase"`.
 
 ## 3. Stripe (test only)
 
