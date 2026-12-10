@@ -2,7 +2,7 @@ import tseslint from 'typescript-eslint';
 import reactHooks from 'eslint-plugin-react-hooks';
 
 export default tseslint.config(
-  { ignores: ['dist', 'dist-artifact-preview', 'node_modules', 'vendor', 'test-results', 'playwright-report', 'src/places/places.json'] },
+  { ignores: ['api/**', 'dist', 'dist-artifact-preview', 'node_modules', 'vendor', 'test-results', 'playwright-report', 'src/places/places.json'] },
   ...tseslint.configs.recommended,
   {
     plugins: { 'react-hooks': reactHooks },

@@ -45,7 +45,7 @@ Before pushing, the checks to repeat: `npm run test:all` passes; `git status` sh
 
 Things to verify on the first preview, because they could not be tested here:
 
-- `/api/*` reaches `api/index.ts` through the rewrite, and `__path` carries the route.
+- `/api/*` reaches `server/vercel-entry.ts (bundled to api/index.js)` through the rewrite, and `__path` carries the route.
 - The function bundle includes `server/content/**` (set with `includeFiles` in `vercel.json`).
 - The raw request body reaches the webhook handler unmodified (signature check passes).
 - Supabase upserts and the unique-violation path for `webhook_events` behave as the in-memory store does.

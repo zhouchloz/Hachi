@@ -325,3 +325,14 @@ test('Stripe end to end with Stripe mocked: checkout, signed webhook, session re
   expect(((await call('GET', '/api/reading', { token: t2 })).body as any).premium).toBe(false);
   expect(calls.some((c) => c.startsWith('GET /v1/checkout/sessions/cs_test_0'))).toBe(true);
 });
+
+test('the bundled Vercel function (api/index.js) loads as a plain ES module and serves the API', async () => {
+  const { Readable } = await import('node:stream');
+  const mod: any = await import('../../api/index.js' as string);
+  const out: any = await new Promise((resolve) => {
+    const req: any = Readable.from([]); Object.assign(req, { method: 'GET', url: '/api?__path=health', headers: { host: 'hachi.test' } });
+    const res: any = { statusCode: 200, setHeader() {}, end(b: string) { resolve({ status: res.statusCode, body: JSON.parse(b) }); } };
+    mod.default(req, res);
+  });
+  expect(out.status).toBe(200); expect(out.body.ok).toBe(true); expect(out.body.libraryVersion).toContain('compat-1.0.0');
+});

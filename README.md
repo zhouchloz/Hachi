@@ -7,7 +7,7 @@ Account-free. No generative AI anywhere: every reading is a curated, prewritten 
 database. Stripe, Supabase, GitHub and Vercel are prepared but unverified. See `docs/LIMITATIONS.md`.
 
 - Frontend: React 18, TypeScript, Vite.
-- Backend: one framework-free handler (`server/lib/app.ts`), run as a Vercel function (`api/index.ts`) and
+- Backend: one framework-free handler (`server/lib/app.ts`), run as a Vercel function (`server/vercel-entry.ts (bundled to api/index.js)`) and
   as Vite middleware locally. Storage and payments sit behind interfaces with mock and real implementations.
 
 ## Requirements
@@ -38,7 +38,7 @@ End-to-end tests need a browser: `npx playwright install chromium` (or set `CHRO
 
 ## Layout
 
-    api/index.ts               Vercel function entry
+    server/vercel-entry.ts (bundled to api/index.js)               Vercel function entry
     server/
       lib/app.ts               routes, access rules, payment events
       lib/store.ts             MemoryStore (dev/test) and SupabaseStore

@@ -1,10 +1,12 @@
 /**
- * Vercel serverless entry. vercel.json rewrites /api/* here and passes the original path in ?__path=.
+ * Vercel serverless entry. `npm run build:api` bundles this file, with the server code and the content libraries, into
+ * api/index.js, which is what Vercel runs (one self-contained ES module, so nothing has to be resolved at run time).
+ * vercel.json rewrites /api/* here and passes the original path in ?__path=.
  * The body is read as a raw string because webhook signatures are computed over the exact bytes.
  */
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { handleApi } from '../server/lib/app';
-import { getEnv } from '../server/lib/env';
+import { handleApi } from './lib/app';
+import { getEnv } from './lib/env';
 
 export const config = { api: { bodyParser: false } };
 
