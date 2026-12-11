@@ -324,9 +324,13 @@ h1,h2,h3,h4,p,dl,dd{margin:0}
   background:linear-gradient(180deg,#5c60ab 0%,rgba(92,96,171,.85) 25%,rgba(92,96,171,.45) 60%,rgba(92,96,171,0) 100%)}
 /* the illustration takes every pixel the copy and button do not need, so the logo sits just above the words */
 .hero{padding-inline:0}
-.hero{overflow-x:clip}
-.hero img{position:relative;z-index:1;display:block;flex:none;width:auto;max-width:none;height:calc(100vh - 311px);height:calc(100dvh - 311px);min-height:300px;aspect-ratio:968/1292;object-fit:contain}
-@media (min-width:560px){.hero img{height:calc(100vh - 359px);height:calc(100dvh - 359px)}}
+/* The welcome screen is exactly as tall as its frame (phone screen, or the phone-sized column on desktop), and the
+   illustration takes whatever height the words and the button leave, so Start Reading is always on screen. */
+.view:has(.welcome){height:100%}
+.welcome{height:100%;min-height:0;overflow:hidden}
+.hero{flex:1 1 0;min-height:0;flex-direction:column;align-items:center;overflow:clip visible}
+.hero img{position:relative;z-index:1;display:block;flex:1 1 0;min-height:0;width:auto;max-width:none;height:auto;aspect-ratio:968/1292;object-fit:contain}
+.welcome-copy,.welcome .cta{flex:none}
 .welcome-copy{position:relative;z-index:1;margin-top:-14px;gap:var(--space-2)}
 .welcome .lede{margin:0}
 .welcome .cta{position:relative;z-index:1;margin-top:auto;padding:var(--space-3) var(--space-6) max(var(--space-4),env(safe-area-inset-bottom))}
