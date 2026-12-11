@@ -328,8 +328,8 @@ h1,h2,h3,h4,p,dl,dd{margin:0}
    illustration takes whatever height the words and the button leave, so Start Reading is always on screen. */
 .view:has(.welcome){height:100%}
 .welcome{height:100%;min-height:0;overflow:hidden}
-.hero{flex:1 1 0;min-height:0;flex-direction:column;align-items:center;overflow:clip visible}
-.hero img{position:relative;z-index:1;display:block;flex:1 1 0;min-height:0;width:auto;max-width:none;height:auto;aspect-ratio:968/1292;object-fit:contain}
+.hero{flex:1 1 0;min-height:0;flex-direction:column;align-items:center}   /* no overflow rule here: Safari would clip the fade below the illustration and leave a hard line */
+.hero img{position:relative;z-index:1;display:block;flex:1 1 0;min-height:0;width:auto;max-width:100%;height:auto;aspect-ratio:968/1292;object-fit:contain}
 .welcome-copy,.welcome .cta{flex:none}
 .welcome-copy{position:relative;z-index:1;margin-top:-14px;gap:var(--space-2)}
 .welcome .lede{margin:0}
@@ -424,3 +424,14 @@ body:has(.welcome) .edge--top{background-color:#393c8c}
 .edge--bottom::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:22px;background:linear-gradient(180deg,rgba(154,143,198,0),#9a8fc6)}
 body:has(.sheet-backdrop) .edge{display:none}                      /* an open dialog dims the whole screen, bars included */
 @media (min-width:560px) and (min-height:620px){.edge{display:none}}   /* desktop shows the phone-sized column instead */
+
+/* Phones in portrait: the words under the logo are set tighter and the divider is dropped, so the illustration can grow until
+   its sky and blossoms reach the sides of the screen. */
+@media (max-width:559px) and (orientation:portrait){
+  .welcome .rule{display:none}
+  .welcome-copy{gap:6px}
+  .welcome .lede{font-size:15px;line-height:22px}
+  .welcome{padding-bottom:0}
+  .welcome .cta{padding-top:var(--space-4);padding-bottom:max(14px,env(safe-area-inset-bottom));gap:var(--space-2)}
+  .hero{padding-top:calc(48px + env(safe-area-inset-top))}
+}
