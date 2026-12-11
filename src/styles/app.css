@@ -410,3 +410,17 @@ button,a,[role=option]{-webkit-tap-highlight-color:transparent;touch-action:mani
   .welcome .display{font-size:23px;line-height:28px;white-space:nowrap}
   .welcome .lede{font-size:15px;line-height:22px}
 }
+
+/* ---- phone browser bars (iOS Safari status bar and toolbar, Android Chrome) blend into the page ----
+   Safari takes each bar's colour from a fixed element touching that edge, else from the body colour. The top strip is the
+   colour of the sky at the top of the current screen; the bottom strip is the colour the scene ends in, with a short fade
+   above it so the strip itself cannot be seen. */
+html,body{background-color:#464f91}
+body:has(.welcome){background-color:#393c8c}
+.edge{position:fixed;left:0;right:0;height:4px;z-index:40;pointer-events:none}
+.edge--top{top:0;background-color:#464f91}
+body:has(.welcome) .edge--top{background-color:#393c8c}
+.edge--bottom{bottom:0;background-color:#9a8fc6}
+.edge--bottom::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:22px;background:linear-gradient(180deg,rgba(154,143,198,0),#9a8fc6)}
+body:has(.sheet-backdrop) .edge{display:none}                      /* an open dialog dims the whole screen, bars included */
+@media (min-width:560px) and (min-height:620px){.edge{display:none}}   /* desktop shows the phone-sized column instead */

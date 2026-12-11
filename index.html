@@ -13,6 +13,9 @@
   </head>
   <body>
     <div id="root"></div>
+    <!-- iOS Safari tints its status bar and its toolbar from fixed elements at the screen edges: these two strips carry the page's own top and bottom colours, so the bars read as part of the artwork. -->
+    <div class="edge edge--top" aria-hidden="true"></div>
+    <div class="edge edge--bottom" aria-hidden="true"></div>
     <noscript>Hachi needs JavaScript to calculate a reading.</noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
