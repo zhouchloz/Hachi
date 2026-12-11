@@ -5,7 +5,8 @@ design/source/sheets/dogs-1..3.png, cats-1..3.png: ten portraits each, two rows 
 Each portrait is about 300 px wide on its sheet. The cream paper, lavender clouds, stars, flowers, labels and paw icons
 are removed (edge-guided watershed, then the cloud wash and the white rim are peeled from the outline), the portrait is
 enlarged four times and placed, without stretching, on a 1024 x 1024 transparent canvas with its paws on the bottom
-edge. Output is lossless WebP. Nothing here runs in the app.
+edge. Two files are written for each: a lossless WebP master in design/source/portraits-lossless/ (not deployed) and the
+quality-94 WebP, with lossless transparency, that the site serves from public/assets/breeds/. Nothing here runs in the app.
 SR_MODEL=<path> picks the enlarger: LapSRN_x4.pb (https://github.com/fannymonori/TF-LapSRN, a few seconds a portrait, the
 one used for the committed files) or EDSR_x4.pb (https://github.com/Saafke/EDSR_Tensorflow, about two minutes a
 portrait on two cores). Without it the script falls back to Lanczos. SR_CACHE=<dir> keeps enlargements between runs.
@@ -36,8 +37,13 @@ ROWS = {'dogs-1': [(0, 417), (512, 884)], 'dogs-2': [(0, 367), (432, 776)], 'dog
 HINTS = {'dogs-3': [(1578, 583, 112, 106), (1580, 715, 120, 40)],
          'cats-1': [(215, 262, 100, 80), (215, 355, 105, 45), (565, 278, 128, 105), (565, 375, 140, 40)],
          'cats-2': [(895, 305, 95, 32)]}
+# The opposite hint: ellipses that are certainly background.
+#  - Saluki: cloud shows through a gap between the hanging ear feathering and the neck.
+#  - British Shorthair: a flake of pale wash beside the left ear.
+BG_HINTS = {'dogs-2': [(1485, 694, 12, 22)], 'cats-1': [(398, 233, 24, 15)]}
 # Breeds painted with no white or cream anywhere on the coat.
 NO_WHITE = {'newfoundland', 'rottweiler', 'vizsla', 'rhodesian-ridgeback', 'doberman', 'belgian-malinois', 'burmese', 'bombay', 'oriental-shorthair'}
+WEB_QUALITY = 94   # lossy colour, lossless transparency
 C = 1024
 T = int(os.environ.get('THUMB', '200'))
 
@@ -79,7 +85,10 @@ def segment(sheet, names):
         keep = np.zeros((H, W), np.uint8)
         for cx, cy, rx, ry in HINTS.get(sheet, []):
             if y0 <= cy < y1: cv2.ellipse(markers, (cx, cy), (rx, ry), 0, 0, 360, 2, -1); cv2.ellipse(keep, (cx, cy), (rx, ry), 0, 0, 360, 1, -1)
-        keep = keep.astype(bool)
+        keep = keep.astype(bool); drop = np.zeros((H, W), np.uint8)
+        for cx, cy, rx, ry in BG_HINTS.get(sheet, []):
+            if y0 <= cy < y1: cv2.ellipse(drop, (cx, cy), (rx, ry), 0, 0, 360, 1, -1)
+        drop = drop.astype(bool)
         # everything else goes to whichever side reaches it across the weaker edge: pale coats fill from the face outwards
         # before the background can cross the outline
         ws = watershed(grad, markers, mask=band)
@@ -115,6 +124,8 @@ def segment(sheet, names):
             m &= ~((is_paper | cloudish) & (lum > 690) & ~ndi.binary_dilation(ndi.binary_opening(m, structure=np.ones((7, 7))), iterations=3))
             m = ndi.binary_opening(m, structure=np.ones((3, 3))); lb2, n2 = ndi.label(m); m = small_holes(lb2 == 1 + int(np.argmax(ndi.sum(core, lb2, range(1, n2 + 1)))))
             m |= keep & cell   # hinted areas are never peeled
+            m &= ~ndi.binary_dilation(ndi.binary_propagation(drop & m, mask=m & (drop | cloudish)), iterations=1)   # the hinted spot and the wash joined to it
+            lb2, n2 = ndi.label(m); m = lb2 == 1 + int(np.argmax(ndi.sum(core, lb2, range(1, n2 + 1))))
             sl = ndi.find_objects(m.astype(int))[0]
             clipped = bool(m[:, min(cuts[k] + 1, W - 1)].any() and k > 0 or m[:, max(cuts[k + 1] - 2, 0)].any() and k < 4 or m[y0 + 1].any())
             out.append((r * 5 + k, im, m, sl, clipped))
@@ -157,7 +168,10 @@ def main():
             if only and name not in only or sp and species != sp: continue
             cut, S = cutout(name, im, m, sl, sr); canvas, s2 = place(cut)
             thumbs.append(canvas.resize((T, T), Image.LANCZOS))
-            if not quick: canvas.save(f'{D}public/assets/breeds/{species}s/{name}.webp', lossless=True, quality=90, method=4, exact=False)
+            if not quick:
+                os.makedirs(f'{D}design/source/portraits-lossless/{species}s', exist_ok=True)
+                canvas.save(f'{D}design/source/portraits-lossless/{species}s/{name}.webp', lossless=True, quality=90, method=4, exact=False)    # master, kept for editing
+                canvas.save(f'{D}public/assets/breeds/{species}s/{name}.webp', quality=WEB_QUALITY, alpha_quality=100, method=6, exact=False)  # what the site serves
             report.append({'species': species, 'id': name, 'sheet': sheet + '.png', 'sourcePx': [sl[1].stop - sl[1].start, sl[0].stop - sl[0].start], 'enlargedTimes': round(S * s2, 2)})
     if not only and not quick and not sp: json.dump({'method': how, 'canvas': [C, C], 'format': 'lossless WebP', 'portraits': report}, open(D + 'design/source/portraits-report.json', 'w'), indent=1)
     if sp and not quick: json.dump(report, open(f'/tmp/portraits-{sp}.json', 'w'))

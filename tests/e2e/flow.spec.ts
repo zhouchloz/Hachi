@@ -369,3 +369,13 @@ test('birth time picker: 24-hour columns, scrolling selects, same picker for pet
   await page.getByRole('button', { name: 'Compatibility Reading' }).click();
   await setTime(page, 'Your birth time (optional)', '06:45');
 });
+
+test('portraits load on demand: none on the homepage or the form, exactly one on a reading', async ({ page }) => {
+  const portraits: string[] = [];
+  page.on('request', (r) => { if (r.url().includes('/assets/breeds/')) portraits.push(r.url()); });
+  await page.goto('/'); await expect(page.getByRole('button', { name: 'Start Reading' })).toBeVisible(); await page.waitForLoadState('networkidle');
+  expect(portraits).toEqual([]);
+  await luna(page); expect(portraits).toEqual([]);
+  await toReading(page); await page.waitForLoadState('networkidle');
+  expect(portraits.map((u) => u.split('/').pop())).toEqual(['cavalier-king-charles-spaniel.webp']);
+});

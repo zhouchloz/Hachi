@@ -27,13 +27,20 @@ test('every cat portrait on disk is in the manifest; 30 dogs and 30 cats, nothin
   for (const f of files('cats')) expect(mapped.has(f), f).toBe(true);
   expect(files('dogs').length).toBe(30); expect(files('cats').length).toBe(30);
 });
-test('every portrait is a 1024 x 1024 lossless WebP with transparency', () => {
+const lossless = (b: Buffer) => { const bits = b.readUInt32LE(21); return { ok: b.toString('ascii', 12, 16) === 'VP8L' && b[20] === 0x2f, size: [1 + (bits & 0x3fff), 1 + ((bits >> 14) & 0x3fff)], alpha: (bits >> 28) & 1 }; };
+test('every served portrait is a 1024 x 1024 WebP with transparency, well under 300 KB', () => {
   for (const species of ['dogs', 'cats']) for (const f of files(species)) {
     const b = readFileSync(new URL(`assets/breeds/${species}/${f}.webp`, root));
-    expect(b.toString('ascii', 12, 16), f).toBe('VP8L');           // lossless WebP: 14-bit width and height, then the alpha flag
-    expect(b[20], f).toBe(0x2f);
-    const bits = b.readUInt32LE(21);
-    expect([1 + (bits & 0x3fff), 1 + ((bits >> 14) & 0x3fff)], f).toEqual([1024, 1024]); expect((bits >> 28) & 1, f).toBe(1);
+    expect(b.toString('ascii', 12, 16), f).toBe('VP8X');           // extended format: canvas size and the alpha flag
+    expect(b[20] & 0x10, f).toBe(0x10);
+    expect([1 + b.readUIntLE(24, 3), 1 + b.readUIntLE(27, 3)], f).toEqual([1024, 1024]);
+    expect(b.length, f).toBeLessThan(300_000);
+  }
+});
+test('every portrait has a lossless 1024 x 1024 master outside the deployed folder', () => {
+  for (const species of ['dogs', 'cats']) for (const f of files(species)) {
+    const m = lossless(readFileSync(new URL(`../design/source/portraits-lossless/${species}/${f}.webp`, root)));
+    expect(m.ok, f).toBe(true); expect(m.size, f).toEqual([1024, 1024]); expect(m.alpha, f).toBe(1);
   }
 });
 test('all 120 Day Pillar matches resolve to an existing file', () => {

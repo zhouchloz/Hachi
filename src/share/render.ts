@@ -83,7 +83,7 @@ async function brand(ctx: CanvasRenderingContext2D, w: number, y: number, site: 
   ctx.font = `700 28px ${SANS}`; ctx.fillStyle = C.gold; ctx.fillText(site, w / 2, y);
 }
 const canvasOf = (w: number, h: number) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const ctx = c.getContext('2d')!; ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; return [c, ctx] as const; };
-export const siteLabel = () => (import.meta.env.VITE_SITE_LABEL as string | undefined) || (typeof location !== 'undefined' && location.host && !/^(localhost|127\.)/.test(location.host) ? location.host : 'hachi-iota.vercel.app');
+export const siteLabel = () => (import.meta.env.VITE_SITE_LABEL as string | undefined) || (typeof location !== 'undefined' && location.host && !/^(localhost|127\.)/.test(location.host) ? location.host : 'hachihachi.xyz');
 
 /** The Four Pillars as four small cards. Used on the share card and in the report. */
 function drawPillars(ctx: CanvasRenderingContext2D, chart: ChartIn, x: number, y: number, width: number, height: number, gap = 20) {

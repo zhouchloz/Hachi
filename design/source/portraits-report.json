@@ -4,7 +4,7 @@
   1024,
   1024
  ],
- "format": "lossless WebP",
+ "format": "served: WebP quality 94 with lossless alpha (public/assets/breeds); masters: lossless WebP (design/source/portraits-lossless)",
  "portraits": [
   {
    "species": "dog",
@@ -302,7 +302,7 @@
    "sheet": "dogs-3.png",
    "sourcePx": [
     326,
-    297
+    301
    ],
    "enlargedTimes": 2.95
   },
@@ -607,14 +607,12 @@
    "enlargedTimes": 3.38
   }
  ],
- "knownFlaws": {
-  "saluki": "a little lavender wash shows between the hanging ear strands",
-  "british-shorthair": "a small pale flake on the left edge"
- },
+ "knownFlaws": {},
  "hinted": [
   "bichon-frise",
   "russian-blue",
   "british-shorthair",
-  "oriental-shorthair"
+  "oriental-shorthair",
+  "saluki"
  ]
 }
