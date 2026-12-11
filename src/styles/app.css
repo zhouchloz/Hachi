@@ -369,3 +369,7 @@ h1,h2,h3,h4,p,dl,dd{margin:0}
 .peek-card .archetype-head{color:var(--title-violet);text-shadow:none;font-size:26px;line-height:32px}
 .peek-card .portrait-note{font-size:12.5px;line-height:18px;color:var(--ink-soft);margin:0 0 6px}
 
+
+/* short status notes stay on one line */
+.note--line{font-size:12.5px;line-height:18px}
+.note--line .oneline{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

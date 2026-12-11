@@ -7,13 +7,13 @@
    "year": "乙未",
    "month": "己丑",
    "day": "丙申",
-   "hour": null
+   "hour": "甲午"
   },
   "owner": {
    "year": "庚申",
    "month": "癸未",
    "day": "己亥",
-   "hour": null
+   "hour": "庚午"
   }
  },
  {
@@ -24,13 +24,13 @@
    "year": "乙未",
    "month": "己丑",
    "day": "丙申",
-   "hour": null
+   "hour": "甲午"
   },
   "owner": {
    "year": "己未",
    "month": "丁丑",
    "day": "丁酉",
-   "hour": null
+   "hour": "丙午"
   }
  },
  {
@@ -41,13 +41,13 @@
    "year": "乙未",
    "month": "己丑",
    "day": "丙申",
-   "hour": null
+   "hour": "甲午"
   },
   "owner": {
    "year": "庚申",
    "month": "庚辰",
    "day": "壬戌",
-   "hour": null
+   "hour": "丙午"
   }
  },
  {
@@ -58,13 +58,13 @@
    "year": "乙未",
    "month": "己丑",
    "day": "丙申",
-   "hour": null
+   "hour": "甲午"
   },
   "owner": {
    "year": "己未",
    "month": "丁丑",
    "day": "辛卯",
-   "hour": null
+   "hour": "甲午"
   }
  },
  {
@@ -75,13 +75,13 @@
    "year": "乙未",
    "month": "己丑",
    "day": "丙申",
-   "hour": null
+   "hour": "甲午"
   },
   "owner": {
    "year": "庚申",
    "month": "丁亥",
    "day": "壬寅",
-   "hour": null
+   "hour": "丙午"
   }
  },
  {
@@ -92,30 +92,30 @@
    "year": "乙未",
    "month": "己丑",
    "day": "丙申",
-   "hour": null
+   "hour": "甲午"
   },
   "owner": {
    "year": "庚申",
    "month": "戊寅",
    "day": "戊辰",
-   "hour": null
+   "hour": "戊午"
   }
  },
  {
   "id": "royalty_servant",
   "petDate": "2016-01-15",
-  "ownerDate": "1980-08-25",
+  "ownerDate": "1980-01-13",
   "pet": {
    "year": "乙未",
    "month": "己丑",
    "day": "丙申",
-   "hour": null
+   "hour": "甲午"
   },
   "owner": {
-   "year": "庚申",
-   "month": "甲申",
-   "day": "庚午",
-   "hour": null
+   "year": "己未",
+   "month": "丁丑",
+   "day": "乙酉",
+   "hour": "壬午"
   }
  },
  {
@@ -126,30 +126,30 @@
    "year": "乙未",
    "month": "己丑",
    "day": "丙申",
-   "hour": null
+   "hour": "甲午"
   },
   "owner": {
    "year": "庚申",
    "month": "壬午",
    "day": "丁巳",
-   "hour": null
+   "hour": "丙午"
   }
  },
  {
   "id": "protector_dreamer",
-  "petDate": "2016-01-15",
-  "ownerDate": "1980-01-13",
+  "petDate": "2016-11-15",
+  "ownerDate": "1980-02-25",
   "pet": {
-   "year": "乙未",
-   "month": "己丑",
-   "day": "丙申",
-   "hour": null
+   "year": "丙申",
+   "month": "己亥",
+   "day": "辛丑",
+   "hour": "甲午"
   },
   "owner": {
-   "year": "己未",
-   "month": "丁丑",
-   "day": "乙酉",
-   "hour": null
+   "year": "庚申",
+   "month": "戊寅",
+   "day": "戊辰",
+   "hour": "戊午"
   }
  },
  {
@@ -160,13 +160,13 @@
    "year": "乙未",
    "month": "己丑",
    "day": "丙申",
-   "hour": null
+   "hour": "甲午"
   },
   "owner": {
    "year": "庚申",
    "month": "丁亥",
    "day": "庚寅",
-   "hour": null
+   "hour": "壬午"
   }
  }
 ]

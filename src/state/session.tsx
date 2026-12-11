@@ -33,8 +33,11 @@ export function toChartIn(c: Chart): ChartIn {
   }
   return out;
 }
+/** Owner's decision (2026-12-11): when no birth time is entered, the chart is calculated for 12:00 noon. The reading page says so. */
+export const DEFAULT_BIRTH_TIME = '12:00';
+export const timeWasAssumed = (time: string) => !time.trim();
 export function chartFor(input: { date: string; time: string; place: Place | null }): Chart {
-  const t = parseBirthTime(input.time);
+  const t = parseBirthTime(timeWasAssumed(input.time) ? DEFAULT_BIRTH_TIME : input.time);
   if (!t.ok) throw new Error(t.error);
   return computeChart({ date: input.date, time: t.value, timeZone: input.place?.timeZone ?? null });
 }

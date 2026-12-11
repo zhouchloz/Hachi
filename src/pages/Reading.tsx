@@ -6,7 +6,7 @@ import { LockIcon, RecoveryCard, UnlockStatus, useCheckoutReturn } from '../comp
 import { ShareModal } from '../share/ShareModal';
 import { pillarOfGanzhi } from '../engine/bazi';
 import type { PillarKey } from '../lib/api';
-import { useSession } from '../state/session';
+import { useSession, timeWasAssumed } from '../state/session';
 
 const ORDER: PillarKey[] = ['year', 'month', 'day', 'hour'];
 
@@ -25,9 +25,9 @@ export default function Reading() {
   const sel = chart[selected];
   const local = petChart?.pillars[selected];
   const timeNote = !petChart ? null
-    : !petChart.input.timeKnown ? 'No birth time given, so the Hour Pillar is left out.'
-    : pet.place ? `Read as ${petChart.input.time} local time in ${pet.place.city} (${pet.place.timeZone.replace(/_/g, ' ')}), clock time.`
-    : `Read as ${petChart.input.time} on the local clock. No birthplace was given, so no time zone is assumed.`;
+    : timeWasAssumed(pet.time) ? 'No birth time given, so 12:00 noon is used.'
+    : pet.place ? `Read as ${petChart.input.time} local time in ${pet.place.city}.`
+    : `Read as ${petChart.input.time} local clock time, no time zone assumed.`;
   const celebrating = unlock === 'celebrating';
 
   return (
@@ -79,7 +79,7 @@ export default function Reading() {
           uncertainNote={local?.status === 'uncertain' ? local.note : undefined} dayNote={selected === 'day' ? petChart?.pillars.day.note : undefined}
           onAddDetails={() => nav('/pet')} onUnlock={() => setPurchaseOpen(true)} />
 
-        {timeNote && <p className="note">{timeNote}{petChart!.warnings.filter((w) => w.includes('boundary')).map((w) => <span key={w}><br />{w}</span>)}</p>}
+        {timeNote && <p className="note note--line"><span className="oneline">{timeNote}</span>{petChart!.warnings.filter((w) => w.includes('boundary')).map((w) => <span key={w}><br />{w}</span>)}</p>}
 
         <div className="cta stack">
           <GlassButton onClick={() => nav(view.compatibility ? '/bond/result' : '/bond')}>Compatibility Reading <ArrowIcon /></GlassButton>

@@ -19,3 +19,7 @@ Changes from v1 of this app: the Beijing default is gone; a birthplace is now us
 Regression tests: `tests/unit/engine.test.ts` (source-script oracle, lunar-javascript cross-check, boundaries,
 DST) and `tests/unit/time.test.ts` (city lookup for China, the United States and other regions; DST in
 Chicago 2023 and China 1988; all-zone bracketing).
+
+## Missing birth time (owner decision, 2026-12-11)
+
+When no birth time is entered, the chart is calculated for 12:00 noon and the reading page says "No birth time given, so 12:00 noon is used." This replaces the earlier behaviour of leaving the Hour Pillar out. The Hour Pillar shown in that case is the noon (午) hour of the day.

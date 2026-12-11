@@ -1144,7 +1144,7 @@ var day_default = {
     \u5DF1\u536F: {
       ganzhi: "\u5DF1\u536F",
       summary: "Gentle ambivert, with a tension between independence and the expectations of close companions.",
-      interpretation: "\u5DF1 is the Yin Earth Day Master, like cultivated soil, while \u536F represents Wood in the close relationship palace. Wood restrains Earth; its primary hidden stem \u4E59 (\u4E03\u6740) suggests a tension between independence and the expectations of close companions. This pet is gentle but surprisingly determined. It seems soft until it decides something matters. Then suddenly nothing can move it. Attachment style is nurturing and affectionate. More Fire elsewhere may reinforce its core, while Wood may introduce restraint, depending on seasonal strength.",
+      interpretation: "\u5DF1 is the Yin Earth Day Master, like cultivated soil, while \u536F represents Wood in the close relationship palace. Wood restrains Earth; its primary hidden stem \u4E59 (\u4E03\u6740) suggests a tension between independence and the expectations of close companions. This pet is gentle but surprisingly determined. It seems soft until it decides something is worth caring about. Then suddenly nothing can move it. Attachment style is nurturing and affectionate. More Fire elsewhere may reinforce its core, while Wood may introduce restraint, depending on seasonal strength.",
       catMatch: "Birman",
       dogMatch: "Cocker Spaniel",
       mischief: 2,
@@ -1636,7 +1636,17 @@ var day_default = {
       ratingScale: 5,
       sourceText: "Summary: Gentle introvert, with a strong sense of identity within close bonds. \u7678 is the Yin Water Day Master, like gentle rain, while \u4EA5 represents Water in the close relationship palace. Water reinforces Water; its primary hidden stem \u58EC (\u52AB\u8D22) suggests a strong sense of identity within close bonds. This pet feels ancient. Attachment style is deeply soulful and intuitive. It forms bonds that seem older than this lifetime. More Metal elsewhere may reinforce its core, while Earth may introduce restraint, depending on seasonal strength. Cat personality match: Ragdoll. Dog personality match: Great Pyrenees. Mischief: 1/5. Attachment: 5/5."
     }
-  }
+  },
+  ownerEdits: [
+    {
+      pillar: "\u5DF1\u536F",
+      field: "interpretation",
+      from: "It seems soft until it decides something matters.",
+      to: "It seems soft until it decides something is worth caring about.",
+      date: "2026-12-11",
+      reason: 'owner asked to replace the word "matter" with warmer wording'
+    }
+  ]
 };
 
 // server/content/libraries/hour.json
@@ -1652,7 +1662,7 @@ var hour_default = {
   entries: {
     \u7532\u5B50: {
       ganzhi: "\u7532\u5B50",
-      text: "\u7532 is Yang Wood, like a growing tree, while \u5B50 represents Yang Water, like winter water. Water nourishes Wood, suggesting a growing appreciation for comfort and inner renewal. With maturity, familiar company may become more rewarding than constant novelty. Its hidden strength is finding possibilities others overlook. Beneath its everyday habits, that quality may become a particularly meaningful part of its bond with you. If it could tell you something, it might say, \u201CI understand the word no. Agreeing with the proposal is a separate matter.\u201D"
+      text: "\u7532 is Yang Wood, like a growing tree, while \u5B50 represents Yang Water, like winter water. Water nourishes Wood, suggesting a growing appreciation for comfort and inner renewal. With maturity, familiar company may become more rewarding than constant novelty. Its hidden strength is finding possibilities others overlook. Beneath its everyday habits, that quality may become a particularly meaningful part of its bond with you. If it could tell you something, it might say, \u201CI understand the word no. Agreeing with the proposal is another story.\u201D"
     },
     \u4E59\u4E11: {
       ganzhi: "\u4E59\u4E11",
@@ -1704,7 +1714,7 @@ var hour_default = {
     },
     \u4E01\u4E11: {
       ganzhi: "\u4E01\u4E11",
-      text: "\u4E01 is Yin Fire, like a candle flame, while \u4E11 represents Yin Earth, like cold winter soil. Fire nourishes Earth, directing energy outward, suggesting a desire to keep expressing affection and sharing energy. As it matures, it may find quieter ways to share its enthusiasm and affection. Its hidden strength is finding peace in familiar rhythms. Beneath its everyday habits, that quality may become a particularly meaningful part of its bond with you. If it could tell you something, it might say, \u201CThe familiar things matter because they remind me I belong.\u201D"
+      text: "\u4E01 is Yin Fire, like a candle flame, while \u4E11 represents Yin Earth, like cold winter soil. Fire nourishes Earth, directing energy outward, suggesting a desire to keep expressing affection and sharing energy. As it matures, it may find quieter ways to share its enthusiasm and affection. Its hidden strength is finding peace in familiar rhythms. Beneath its everyday habits, that quality may become a particularly meaningful part of its bond with you. If it could tell you something, it might say, \u201CThe familiar things are precious to me because they remind me I belong.\u201D"
     },
     \u620A\u5BC5: {
       ganzhi: "\u620A\u5BC5",
@@ -1832,7 +1842,7 @@ var hour_default = {
     },
     \u5DF1\u9149: {
       ganzhi: "\u5DF1\u9149",
-      text: "\u5DF1 is Yin Earth, like cultivated soil, while \u9149 represents Yin Metal, like refined autumn metal. Earth nourishes Metal, directing energy outward, suggesting a desire to keep expressing affection and sharing energy. As it matures, it may find quieter ways to share its enthusiasm and affection. Its hidden strength is appreciating the small comforts of life. Beneath its everyday habits, that quality may become a particularly meaningful part of its bond with you. If it could tell you something, it might say, \u201CQuality matters. So does having someone to share it with.\u201D"
+      text: "\u5DF1 is Yin Earth, like cultivated soil, while \u9149 represents Yin Metal, like refined autumn metal. Earth nourishes Metal, directing energy outward, suggesting a desire to keep expressing affection and sharing energy. As it matures, it may find quieter ways to share its enthusiasm and affection. Its hidden strength is appreciating the small comforts of life. Beneath its everyday habits, that quality may become a particularly meaningful part of its bond with you. If it could tell you something, it might say, \u201CI care about quality. So does having someone to share it with.\u201D"
     },
     \u5E9A\u620C: {
       ganzhi: "\u5E9A\u620C",
@@ -1840,7 +1850,7 @@ var hour_default = {
     },
     \u8F9B\u4EA5: {
       ganzhi: "\u8F9B\u4EA5",
-      text: "\u8F9B is Yin Metal, like polished metal, while \u4EA5 represents Yin Water, like deep winter water. Metal nourishes Water, directing energy outward, suggesting a desire to keep expressing affection and sharing energy. As it matures, it may find quieter ways to share its enthusiasm and affection. Its hidden strength is being affectionate without losing dignity. Beneath its everyday habits, that quality may become a particularly meaningful part of its bond with you. If it could tell you something, it might say, \u201CI may act casual about it, but your attention matters to me.\u201D"
+      text: "\u8F9B is Yin Metal, like polished metal, while \u4EA5 represents Yin Water, like deep winter water. Metal nourishes Water, directing energy outward, suggesting a desire to keep expressing affection and sharing energy. As it matures, it may find quieter ways to share its enthusiasm and affection. Its hidden strength is being affectionate without losing dignity. Beneath its everyday habits, that quality may become a particularly meaningful part of its bond with you. If it could tell you something, it might say, \u201CI may act casual about it, but your attention means a lot to me.\u201D"
     },
     \u58EC\u5B50: {
       ganzhi: "\u58EC\u5B50",
@@ -1890,7 +1900,41 @@ var hour_default = {
       ganzhi: "\u7678\u4EA5",
       text: "\u7678 is Yin Water, like gentle rain, while \u4EA5 represents Yin Water, like deep winter water. Water reinforces Water, suggesting a lasting sense of identity, sometimes resistant to change. It may become more settled in its preferences and less inclined to explain itself. Its hidden strength is expressing affection in quiet ways. Beneath its everyday habits, that quality may become a particularly meaningful part of its bond with you. If it could tell you something, it might say, \u201CThank you for making ordinary moments feel like home.\u201D"
     }
-  }
+  },
+  ownerEdits: [
+    {
+      pillar: "\u7532\u5B50",
+      field: "text",
+      from: "Agreeing with the proposal is a separate matter.",
+      to: "Agreeing with the proposal is another story.",
+      date: "2026-12-11",
+      reason: 'owner asked to replace the word "matter" with warmer wording'
+    },
+    {
+      pillar: "\u4E01\u4E11",
+      field: "text",
+      from: "The familiar things matter because they remind me I belong.",
+      to: "The familiar things are precious to me because they remind me I belong.",
+      date: "2026-12-11",
+      reason: 'owner asked to replace the word "matter" with warmer wording'
+    },
+    {
+      pillar: "\u5DF1\u9149",
+      field: "text",
+      from: "Quality matters.",
+      to: "I care about quality.",
+      date: "2026-12-11",
+      reason: 'owner asked to replace the word "matter" with warmer wording'
+    },
+    {
+      pillar: "\u8F9B\u4EA5",
+      field: "text",
+      from: "I may act casual about it, but your attention matters to me.",
+      to: "I may act casual about it, but your attention means a lot to me.",
+      date: "2026-12-11",
+      reason: 'owner asked to replace the word "matter" with warmer wording'
+    }
+  ]
 };
 
 // server/content/compatibility.json

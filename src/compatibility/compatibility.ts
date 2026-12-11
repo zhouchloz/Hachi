@@ -107,7 +107,7 @@ const ADVICE: Record<Relationship, (pet: string) => string> = {
   generating: (t) => `Continue to be the calm, supportive presence ${t} relies on. Your patience and attention are what make this bond strong.`,
   generated: (t) => `Let ${t} lead sometimes — play when they want to play, and give them space when they need to recharge. They'll come back to you.`,
   controlling: (t) => `Your stability is a gift to ${t}. Keep boundaries gentle but clear so they feel safe and grounded with you.`,
-  controlled: (t) => `Notice how ${t} responds to your emotions. They're tuned in; your calm and your joy both matter to them.`,
+  controlled: (t) => `Notice how ${t} responds to your emotions. They're tuned in; your calm and your joy both mean a lot to them.`,
   neutral: (t) => `Nurture the daily moments — feeding, walks, quiet time. ${t} thrives on the simple, steady connection you share.`,
 };
 const ATTACHED: Record<Relationship, (pet: string) => string> = {

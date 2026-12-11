@@ -44,7 +44,8 @@ export default function Compatibility() {
           <Field id="own-name" label="Your name" icon={<UserIcon />} placeholder="e.g. Alex" autoComplete="off" maxLength={40} value={owner.name} onChange={(e) => set('name', e.target.value)} />
           <Field id="own-date" label="Your birthday" type="date" min="1900-01-01" max={todayIso()} required icon={<CalendarIcon />} value={owner.date}
             onChange={(e) => { setErrors({ ...errors, date: null }); set('date', e.target.value); }} error={errors.date} />
-          <TimeField id="own-time" label="Your birth time (optional)" value={owner.time} onChange={(v) => { setErrors({ ...errors, time: null }); set('time', v); }} />
+          <TimeField id="own-time" label="Your birth time (optional)" value={owner.time} onChange={(v) => { setErrors({ ...errors, time: null }); set('time', v); }}
+            hint="Leave blank if you don't know it. 12:00 noon will be used." />
           <PlaceField id="own-loc" label="Your birth location (optional)" placeholder="e.g. Chengdu, China" text={owner.location} place={owner.place}
             onChange={(text, place) => setOwner({ ...owner, location: text, place })} />
         </div>

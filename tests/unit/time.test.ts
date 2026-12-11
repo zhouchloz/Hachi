@@ -73,8 +73,9 @@ test('no birthplace: no zone is assumed, and the chart says so', () => {
   const u = toChartIn(chartFor({ date: '2024-02-04', time: '12:00', place: null }));
   expect(u.year).toEqual({ status: 'uncertain', candidates: ['癸卯', '甲辰'] });
 });
-test('no time: the hour is unavailable in what is sent to the server', () => {
-  expect(toChartIn(chartFor({ date: '2022-03-15', time: '', place: null })).hour).toEqual({ status: 'unavailable' });
+test('no time: 12:00 noon is used, so a blank time and an explicit 12:00 give the same chart', () => {
+  expect(toChartIn(chartFor({ date: '2022-03-15', time: '', place: null })).hour).toEqual({ status: 'ok', ganzhi: '丙午' });
+  expect(toChartIn(chartFor({ date: '2022-03-15', time: '  ', place: null }))).toEqual(toChartIn(chartFor({ date: '2022-03-15', time: '12:00', place: null })));
   expect(() => chartFor({ date: '2022-03-15', time: 'teatime', place: null })).toThrow();
   expect(() => chartFor({ date: '1700-01-01', time: '', place: null })).toThrow();
 });

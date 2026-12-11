@@ -18,9 +18,11 @@ test('each library has exactly the 60 valid combinations, in order, with its own
   }
 });
 test('240 entries, no body text repeated anywhere', () => { const all = ['year', 'month', 'day', 'hour'].flatMap((k) => Object.values(libs[k].entries).map((e) => e.sourceText ?? e.text)); assert.equal(all.length, 240); assert.equal(new Set(all).size, 240); });
-test('day entries: fields recompose to the source text exactly; ratings are 1–5', () => {
+test('day entries: fields recompose to the source text exactly, apart from the owner\'s recorded wording edits; ratings are 1–5', () => {
+  const edits: { field: string; from: string; to: string }[] = (libs.day as any).ownerEdits ?? [];
   for (const e of Object.values(libs.day.entries)) {
-    assert.equal(`Summary: ${e.summary} ${e.interpretation} Cat personality match: ${e.catMatch}. Dog personality match: ${e.dogMatch}. Mischief: ${e.mischief}/5. Attachment: ${e.attachment}/5.`, e.sourceText);
+    const original = edits.reduce((t, x) => t.replace(x.to, x.from), e.interpretation); // undo the owner's edits to compare with the supplied document
+    assert.equal(`Summary: ${e.summary} ${original} Cat personality match: ${e.catMatch}. Dog personality match: ${e.dogMatch}. Mischief: ${e.mischief}/5. Attachment: ${e.attachment}/5.`, e.sourceText);
     assert.ok(e.mischief >= 1 && e.mischief <= 5 && e.attachment >= 1 && e.attachment <= 5);
   }
 });
@@ -79,4 +81,9 @@ test('live sample Luna (2022-03-15 14:00) and Alex (1990-07-20): scores stay ins
   const c = compat.computeCompatibility(compat.computePetProfile({ year: 2022, month: 3, day: 15 }, 14), { year: 1990, month: 7, day: 20 });
   console.log('      Luna + Alex sample:', c.score, c.label);
   assert.ok(c.score >= 52 && c.score <= 97);
+});
+
+test('owner wording edits: the word "matter" no longer appears in any text shown to users, and every edit is recorded', () => {
+  for (const k of ['year', 'month', 'day', 'hour'] as const) for (const e of Object.values(libs[k].entries) as any[]) for (const f of ['text', 'interpretation', 'summary', 'archetypeTitle']) if (typeof e[f] === 'string') assert.ok(!/matter/i.test(e[f]), `${k} ${f}`);
+  assert.equal(((libs.day as any).ownerEdits ?? []).length + ((libs.hour as any).ownerEdits ?? []).length, 5);
 });

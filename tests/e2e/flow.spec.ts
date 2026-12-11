@@ -232,7 +232,7 @@ test('birthplace changes the chart: the same clock time on 立春 2024 in Auckla
   await toReading(page);
   await expect(pillars(page).nth(0)).toHaveAccessibleName(/Year Pillar, one of two/);
   await expect(pillars(page).nth(0)).toContainText('癸卯'); await expect(pillars(page).nth(0)).toContainText('甲辰');
-  await expect(page.getByText('No birthplace was given, so no time zone is assumed.')).toBeVisible();
+  await expect(page.getByText(/local clock time, no time zone assumed./)).toBeVisible();
 });
 test('an unknown place is flagged and not guessed', async ({ page }) => {
   await page.goto('/pet');
@@ -241,17 +241,14 @@ test('an unknown place is flagged and not guessed', async ({ page }) => {
   await expect(page.getByText('We don’t know that place yet.')).toBeVisible();
 });
 
-test('no birth time: Hour Pillar is unavailable and nothing is invented', async ({ page }) => {
+test('no birth time: 12:00 noon is used for the Hour Pillar, and the page says so', async ({ page }) => {
   await fillPet(page, { name: 'Bean', date: '2022-03-15' }); await toReading(page);
-  await expect(pillars(page).nth(3)).toHaveAccessibleName('Hour Pillar, unavailable');
   await expect(pillars(page).nth(2)).toHaveAccessibleName('Day Pillar, 丁卯');
-  await expect(page.getByText('No birth time given, so the Hour Pillar is left out.')).toBeVisible();
-  await pillars(page).nth(3).click();
-  const panel = page.locator('#pillar-panel');
-  await expect(panel).toContainText('Birth time was not provided');
-  await expect(panel.getByTestId('locked-panel')).toHaveCount(0);          // nothing to sell for a pillar that does not exist
-  await pillars(page).nth(2).click();
-  await expect(panel).toContainText('between 23:00 and midnight');
+  await expect(pillars(page).nth(3)).toHaveAccessibleName(/^Hour Pillar, 丙午/);   // noon is the 午 hour; on a 丁 day its stem is 丙
+  await expect(page.getByText('No birth time given, so 12:00 noon is used.')).toBeVisible();
+  await page.getByRole('button', { name: /Back/ }).first().click();
+  await expect(page.getByLabel('Pet birth time (optional)')).toHaveText('Birth time (optional)'); // the form still shows it as blank
+  await expect(page.getByText("Leave blank if you don't know it. 12:00 noon will be used.")).toBeVisible();
 });
 
 test('cat, dog and Other portraits; a breed without art shows no substitute', async ({ page }) => {
@@ -385,7 +382,7 @@ test('share: free personality card as a 1080 x 1350 PNG, long names, no private 
   await expect(page.getByRole('button', { name: 'Unlock Everything' })).toBeVisible();
 });
 
-test('share (premium): compatibility card with percentage and chosen paw, Full Reading as PNG, missing Hour Pillar included', async ({ page }) => {
+test('share (premium): compatibility card with percentage and chosen paw, Full Reading as PNG, default noon hour', async ({ page }) => {
   await fillPet(page, { name: 'Luna', date: '2022-03-15', place: 'Chengdu' }); await toReading(page);     // no birth time
   await buy(page);
   await expect(page.getByText('Your full reading is unlocked.')).toBeVisible({ timeout: 10000 });

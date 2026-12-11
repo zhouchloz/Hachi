@@ -44,7 +44,7 @@ export default function PetDetails() {
           <Field id="pet-date" label="Pet birthday" hideLabel type="date" min="1900-01-01" max={todayIso()} required icon={<CalendarIcon />} value={pet.date}
             onChange={(e) => { setErrors({ ...errors, date: null }); set('date', e.target.value); }} error={errors.date} />
           <TimeField id="pet-time" label="Pet birth time (optional)" hideLabel value={pet.time} onChange={(v) => { setErrors({ ...errors, time: null }); set('time', v); }}
-            hint="Leave blank if you don't know it. The Hour Pillar will be left out." />
+            hint="Leave blank if you don't know it. 12:00 noon will be used." />
           <PlaceField id="pet-loc" label="Birth location (optional)" hideLabel placeholder="e.g. Chengdu, China (optional)" text={pet.location} place={pet.place}
             onChange={(text, place) => setPet({ ...pet, location: text, place })} />
         </div>
