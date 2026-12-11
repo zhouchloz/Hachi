@@ -10,13 +10,13 @@ export interface PillarIn { status: 'ok' | 'uncertain' | 'unavailable'; ganzhi?:
 export type ChartIn = Record<'year' | 'month' | 'day' | 'hour', PillarIn>;
 export type PillarKey = 'year' | 'month' | 'day' | 'hour';
 export interface EntryView { ganzhi: string; text?: string; archetypeTitle?: string; summary?: string; interpretation?: string; catMatch?: string; dogMatch?: string; mischief?: number; attachment?: number }
-export interface PillarView { title: string; reveals: string; status: PillarIn['status']; premiumOnly: boolean; locked: boolean; entry?: EntryView; candidates?: EntryView[] }
-export interface CompatibilityView { percent: number | null; archetypeTitle: string; tagline: string; locked: boolean; placeholderToken: string; sections: { howPetSeesYou: string; whereYouMayClash: string; relationshipAdvice: string } | null }
+export interface PillarView { title: string; reveals: string; status: PillarIn['status']; entry?: EntryView; candidates?: EntryView[] }
+export interface CompatibilityView { percent: number | null; archetypeTitle: string; tagline: string; placeholderToken: string; sections: { howPetSeesYou: string; whereYouMayClash: string; relationshipAdvice: string } }
 export interface ReadingView {
-  species: 'dog' | 'cat' | 'other'; petName: string; ownerName: string; premium: boolean; product: { name: string; price: string; currency: string };
+  species: 'dog' | 'cat' | 'other'; petName: string; ownerName: string; 
   chart: ChartIn | null; pillars: Record<PillarKey, PillarView> | null;
-  summary: { ganzhi: string; archetypeTitle: string; summary: string; personalityMatch: string | null; portrait: { assetId: string | null; path: string | null } | null } | null;
-  compatibility: CompatibilityView | null; recoveryCode?: string; correctionsLeft?: { pet: number; owner: number };
+  summary: { ganzhi: string; archetypeTitle: string; summary: string; personalityMatch: string | null; portrait: { assetId: string | null; path: string | null } } | null;
+  compatibility: CompatibilityView | null;
 }
 export class ApiError extends Error { constructor(public status: number, public code: string, message: string) { super(message); } }
 
@@ -57,7 +57,5 @@ export const api = {
   getReading: () => authed<ReadingView>('GET', '/api/reading'),
   saveReading: (b: { species: string; petName: string; chart: ChartIn }) => authed<ReadingView>('PUT', '/api/reading', b),
   saveCompatibility: (b: { ownerName: string; ownerChart: ChartIn }) => authed<ReadingView>('PUT', '/api/compatibility', b),
-  checkout: (returnPath: string) => authed<{ url: string; provider: string }>('POST', '/api/checkout', { returnPath }),
-  restore: async (code: string) => { const { token } = await call<{ token: string }>('POST', '/api/restore', { code }, false); setToken(token); return call<ReadingView>('GET', '/api/reading'); },
   forget: () => setToken(null),
 };

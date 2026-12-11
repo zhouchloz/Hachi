@@ -6,7 +6,6 @@ import { selectArchetype, ARCHETYPE_IDS, type ArchetypeId } from '../../src/comp
 import { fillName } from '../../src/share/text';
 import { handleApi, type Env } from '../../server/lib/app';
 import { MemoryStore } from '../../server/lib/store';
-import { MockProvider } from '../../server/lib/payments';
 import lib from '../../server/content/compatibility.json';
 import pairs from '../fixtures/archetype-pairs.json';
 
@@ -65,7 +64,7 @@ test('a missing Hour Pillar or month pillar never breaks selection', () => {
 });
 
 test('all ten archetypes render through the API: title, tagline and three sections, pet name filled, nothing left over', async () => {
-  const env: Env = { store: new MemoryStore(), payments: new MockProvider('s'), recoverySecret: 'rs', allowMock: true, delay: () => {} };
+  const env: Env = { store: new MemoryStore() };
   let ip = 0;
   const call = (method: string, path: string, token?: string, body?: unknown, raw?: string) => handleApi({ method, path, query: {}, headers: token ? { authorization: `Bearer ${token}` } : {}, rawBody: raw ?? (body === undefined ? '' : JSON.stringify(body)), origin: 'https://hachi.test', ip: `10.1.0.${++ip}` }, env);
   const pin = (g: string | null) => (g ? { status: 'ok', ganzhi: g } : { status: 'unavailable' });
@@ -74,18 +73,13 @@ test('all ten archetypes render through the API: title, tagline and three sectio
   for (const f of pairs) {
     const token = ((await call('POST', '/api/session')).body as any).token;
     await call('PUT', '/api/reading', token, { species: 'cat', petName: 'Mochi', chart: wire(f.pet) });
-    const free = ((await call('PUT', '/api/compatibility', token, { ownerName: 'Sam', ownerChart: wire(f.owner) })).body as any).compatibility;
+    const paid = ((await call('PUT', '/api/compatibility', token, { ownerName: 'Sam', ownerChart: wire(f.owner) })).body as any).compatibility;
     const e = lib.archetypes.find((a) => a.id === f.id)!;
-    expect(free.archetypeTitle, f.id).toBe(e.title); expect(free.tagline).toBe(e.tagline); expect(free.locked).toBe(true); expect(free.sections).toBeNull();
-    const co = (await call('POST', '/api/checkout', token, { returnPath: '/bond/result' })).body as any;
-    const q = new URLSearchParams(co.url.split('?')[1]);
-    await call('POST', '/api/mock-checkout/complete', undefined, undefined, new URLSearchParams({ session: q.get('session')!, success: q.get('success')!, cancel: q.get('cancel')!, outcome: 'paid' }).toString());
-    const paid = ((await call('GET', '/api/reading', token)).body as any).compatibility;
-    expect(paid.locked).toBe(false);
+    expect(paid.archetypeTitle, f.id).toBe(e.title); expect(paid.tagline).toBe(e.tagline);
     expect(paid.sections).toEqual({ howPetSeesYou: e.how_pet_sees_you, whereYouMayClash: e.where_you_may_clash, relationshipAdvice: e.relationship_advice });
     for (const t of [paid.tagline, ...Object.values<string>(paid.sections)]) { const shown = fillName(t, 'Mochi', paid.placeholderToken); expect(shown).not.toMatch(/[{}]|PENDING|undefined/); }
     expect(fillName(paid.sections.howPetSeesYou, 'Mochi', paid.placeholderToken)).toContain('Mochi');
-    seen.add(free.archetypeTitle);
+    seen.add(paid.archetypeTitle);
   }
   expect(seen.size).toBe(10);
 });

@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { computeChart, type Chart } from '../engine/bazi';
-import { api, ApiError, type ChartIn, type PillarKey, type ReadingView } from '../lib/api';
+import { api, type ChartIn, type PillarKey, type ReadingView } from '../lib/api';
 import { parseBirthTime } from '../lib/time';
 import type { Place } from '../places/places';
 
@@ -8,7 +8,6 @@ export type SpeciesChoice = 'Dog' | 'Cat' | 'Other';
 export interface PetInput { name: string; species: SpeciesChoice; date: string; time: string; location: string; place: Place | null }
 export interface OwnerInput { name: string; date: string; time: string; location: string; place: Place | null }
 export type CalcState = { status: 'idle' | 'pending' | 'ready' | 'error'; attempt: number };
-export type UnlockState = 'idle' | 'confirming' | 'celebrating' | 'slow' | 'cancelled' | 'failed';
 
 export const EMPTY_PET: PetInput = { name: '', species: 'Dog', date: '', time: '', location: '', place: null };
 export const EMPTY_OWNER: OwnerInput = { name: '', date: '', time: '', location: '', place: null };
@@ -48,9 +47,6 @@ interface Session {
   view: ReadingView | null; petChart: Chart | null; booting: boolean;
   calc: CalcState; startReading: () => void; submitOwner: () => Promise<void>; reset: () => void;
   loaderExiting: boolean; finishLoader: () => void;
-  unlock: UnlockState; setUnlock: (u: UnlockState) => void; beginCheckout: (returnPath: string) => Promise<void>; confirmPurchase: () => void;
-  restore: (code: string) => Promise<void>;
-  purchaseOpen: boolean; setPurchaseOpen: (b: boolean) => void;
 }
 const Ctx = createContext<Session | null>(null);
 
@@ -64,8 +60,6 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const [booting, setBooting] = useState(api.hasSession());
   const [calc, setCalc] = useState<CalcState>({ status: 'idle', attempt: 0 });
   const [loaderExiting, setLoaderExiting] = useState(false);
-  const [unlock, setUnlock] = useState<UnlockState>('idle');
-  const [purchaseOpen, setPurchaseOpen] = useState(false);
   const run = useRef(0);
   const petRef = useRef(pet); petRef.current = pet;
   const ownerRef = useRef(owner); ownerRef.current = owner;
@@ -102,45 +96,13 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   }, []);
   const finishLoader = useCallback(() => { setLoaderExiting(true); setTimeout(() => setLoaderExiting(false), CROSSFADE_MS + 20); }, []);
   const reset = useCallback(() => {
-    run.current++; setPet(EMPTY_PET); setOwner(EMPTY_OWNER); setSelected('day'); setView(null); setPetChart(null); setCalc({ status: 'idle', attempt: 0 }); setUnlock('idle');
+    run.current++; setPet(EMPTY_PET); setOwner(EMPTY_OWNER); setSelected('day'); setView(null); setPetChart(null); setCalc({ status: 'idle', attempt: 0 });
     api.forget();
     try { sessionStorage.removeItem(KEY); } catch { /* ignore */ }
   }, []);
 
-  const confirmRef = useRef<() => void>(() => {});
-  const beginCheckout = useCallback(async (returnPath: string) => {
-    const { url } = await api.checkout(returnPath);
-    if (__PREVIEW__) { // artifact preview: there is no checkout page to visit, so the mock payment completes in place
-      const { completeMockCheckout } = await import('../preview/inpage-server');
-      await completeMockCheckout(url); setPurchaseOpen(false); confirmRef.current(); return;
-    }
-    window.location.assign(url);
-  }, []);
-  /** After returning from checkout: wait for the server to confirm the payment. The redirect alone unlocks nothing. */
-  const confirmPurchase = useCallback(() => {
-    setUnlock('confirming');
-    const started = Date.now();
-    const tick = async () => {
-      try {
-        const v = await api.getReading();
-        if (v.premium) { setView(v); setUnlock('celebrating'); setTimeout(() => setUnlock((u) => (u === 'celebrating' ? 'idle' : u)), 3200); return; }
-      } catch (e) { if (e instanceof ApiError && e.status === 401) { setUnlock('failed'); return; } }
-      const waited = Date.now() - started;
-      if (waited > 45000) { setUnlock('slow'); return; }
-      setTimeout(tick, waited < 6000 ? 1000 : 2500);
-    };
-    void tick();
-  }, []);
-  confirmRef.current = confirmPurchase;
-  const restore = useCallback(async (code: string) => {
-    const v = await api.restore(code);
-    setView(v); setPetChart(null); setSelected('day');
-    setPet((p) => ({ ...p, name: v.petName || p.name, species: v.species === 'cat' ? 'Cat' : v.species === 'other' ? 'Other' : 'Dog' }));
-    setOwner((o) => ({ ...o, name: v.ownerName || o.name }));
-    setCalc((c) => ({ status: v.chart ? 'ready' : 'idle', attempt: c.attempt }));
-  }, []);
 
-  const value: Session = { pet, setPet, owner, setOwner, selected, setSelected, view, petChart, booting, calc, startReading, submitOwner, reset, loaderExiting, finishLoader, unlock, setUnlock, beginCheckout, confirmPurchase, restore, purchaseOpen, setPurchaseOpen };
+  const value: Session = { pet, setPet, owner, setOwner, selected, setSelected, view, petChart, booting, calc, startReading, submitOwner, reset, loaderExiting, finishLoader };
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 export function useSession(): Session {

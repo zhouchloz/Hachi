@@ -7,7 +7,6 @@ import PetDetails from './pages/PetDetails';
 import Preparing from './pages/Preparing';
 import Reading from './pages/Reading';
 import Welcome from './pages/Welcome';
-import { PurchaseModal } from './components/Premium';
 import { useSession } from './state/session';
 
 export default function App() {
@@ -42,7 +41,6 @@ export default function App() {
               onRetry={startReading} onEdit={() => nav('/pet')} />
           </div>
         )}
-        <PurchaseModal />
       </main>
     </div>
   );

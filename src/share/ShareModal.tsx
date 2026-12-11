@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { LockIcon, Sheet } from '../components/Premium';
+import { Sheet } from '../components/Sheet';
 import { GlassButton } from '../components/ui';
 import { useSession } from '../state/session';
 import { pawFor } from '../bond/paws';
@@ -9,7 +9,7 @@ type CardKind = 'personality' | 'compatibility';
 
 /** Image-first sharing: preview, then save a PNG or hand it to the device's own share menu. Hachi never posts anything itself. */
 export function ShareModal({ initial, onClose }: { initial: CardKind; onClose: () => void }) {
-  const { view, pet, owner, setPurchaseOpen } = useSession();
+  const { view, pet, owner } = useSession();
   const [kind, setKind] = useState<CardKind>(initial);
   const [hidePet, setHidePet] = useState(false);
   const [hideOwner, setHideOwner] = useState(false);
@@ -19,9 +19,8 @@ export function ShareModal({ initial, onClose }: { initial: CardKind; onClose: (
   const canvas = useRef<HTMLCanvasElement | null>(null);
   const petName = pet.name.trim() || view?.petName || '';
   const ownerName = owner.name.trim() || view?.ownerName || '';
-  const premium = !!view?.premium;
   const compat = view?.compatibility ?? null;
-  const compatAvailable = premium && !!compat;
+  const compatAvailable = !!compat;
   const paw = pawFor(view?.species ?? 'dog', view?.summary?.personalityMatch);
 
   useEffect(() => {
@@ -53,7 +52,6 @@ export function ShareModal({ initial, onClose }: { initial: CardKind; onClose: (
     setBusy(false);
   };
   const full = async (share: boolean) => {
-    if (!premium) { onClose(); setPurchaseOpen(true); return; }
     setBusy(true); setStatus('Painting your full reading...');
     try {
       const parts = await drawFullReading(view!, hidePet ? 'Your pet' : petName || 'Your pet', hideOwner ? null : ownerName || null, paw);
@@ -63,7 +61,7 @@ export function ShareModal({ initial, onClose }: { initial: CardKind; onClose: (
     } catch { setStatus('The full reading could not be created. Please try again.'); }
     setBusy(false);
   };
-  const pickKind = (k: CardKind) => { if (k === 'compatibility' && !premium) { onClose(); setPurchaseOpen(true); return; } setKind(k); };
+  const pickKind = (k: CardKind) => setKind(k);
   const hasNativeShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
 
   return (
@@ -71,7 +69,7 @@ export function ShareModal({ initial, onClose }: { initial: CardKind; onClose: (
       <div className="share">
         <div className="seg" role="group" aria-label="Card">
           <button type="button" aria-pressed={kind === 'personality'} onClick={() => pickKind('personality')}>Personality</button>
-          <button type="button" aria-pressed={kind === 'compatibility'} onClick={() => pickKind('compatibility')} disabled={premium && !compat}>Compatibility{!premium && <> <LockIcon /></>}</button>
+          <button type="button" aria-pressed={kind === 'compatibility'} onClick={() => pickKind('compatibility')} disabled={!compat}>Compatibility</button>
         </div>
         <div className="share-preview share-preview--feed" aria-busy={!preview}>
           {preview ? <img src={preview} alt={`Preview of the ${kind} card`} data-testid="share-preview" /> : <span className="help">Painting your card...</span>}
@@ -83,8 +81,8 @@ export function ShareModal({ initial, onClose }: { initial: CardKind; onClose: (
         <div className="share-actions">
           <GlassButton onClick={() => card(false)} disabled={busy || !preview}>Save Image</GlassButton>
           {hasNativeShare && <GlassButton quiet onClick={() => card(true)} disabled={busy || !preview}>Share</GlassButton>}
-          <GlassButton quiet onClick={() => full(false)} disabled={busy}>Save Full Reading{!premium && <> <LockIcon /></>}</GlassButton>
-          {hasNativeShare && premium && <GlassButton quiet onClick={() => full(true)} disabled={busy}>Share Full Reading</GlassButton>}
+          <GlassButton quiet onClick={() => full(false)} disabled={busy}>Save Full Reading</GlassButton>
+          {hasNativeShare && <GlassButton quiet onClick={() => full(true)} disabled={busy}>Share Full Reading</GlassButton>}
         </div>
         <p className="help">Images are PNG, 1080 pixels wide. Hachi does not post for you, and images never include birth details.</p>
         {status && <p className="note note--ink" role="status">{status}</p>}

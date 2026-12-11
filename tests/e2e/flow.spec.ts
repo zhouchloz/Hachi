@@ -29,13 +29,6 @@ const toReading = async (page: Page) => {
 };
 const pillars = (page: Page) => page.getByRole('group', { name: /Four Pillars/ }).getByRole('button');
 const luna = (page: Page) => fillPet(page, { name: 'Luna', date: '2022-03-15', time: '14:00', place: 'Chengdu' });
-async function buy(page: Page, outcome = 'Pay (test)') {
-  await page.getByRole('button', { name: /Unlock Full Reading/ }).first().click();
-  await page.getByRole('button', { name: 'Unlock Everything' }).click();
-  await expect(page.getByText('TEST MODE · MOCK PAYMENT PAGE')).toBeVisible();
-  await expect(page.getByText('$2.88')).toBeVisible();
-  await page.getByRole('button', { name: outcome }).click();
-}
 async function addOwner(page: Page) {
   await page.getByRole('button', { name: 'Compatibility Reading' }).click();
   await page.getByLabel('Your name').fill('Alex');
@@ -47,7 +40,7 @@ async function addOwner(page: Page) {
 }
 const pngSize = async (d: Download) => { const b = readFileSync((await d.path())!); expect(b.subarray(1, 4).toString()).toBe('PNG'); return [b.readUInt32BE(16), b.readUInt32BE(20)]; };
 
-test('free journey: no account, real chart, Day Pillar free, other pillars and compatibility sections locked', async ({ page }) => {
+test('whole journey is free: no account, real chart, all four pillars and the full compatibility reading, nothing locked', async ({ page }) => {
   const sent: string[] = [];
   page.on('request', (r) => { if (r.url().includes('/api/')) sent.push(`${r.method()} ${r.url()} ${r.postData() ?? ''}`); });
   await luna(page);
@@ -60,27 +53,32 @@ test('free journey: no account, real chart, Day Pillar free, other pillars and c
   await expect(page.locator('.petname .sub')).toHaveText('Dog');                // species only; no zodiac animal
   await expect(page.getByTestId('archetype')).toHaveText('Soft Social Introvert');
   await expect(page.locator('img.portrait')).toHaveAttribute('src', /cavalier-king-charles-spaniel\.webp$/);
-  await expect(pillars(page).nth(0)).toHaveAccessibleName('Year Pillar, 壬寅, locked');
-  await expect(pillars(page).nth(1)).toHaveAccessibleName('Month Pillar, 癸卯, locked');
+  await expect(pillars(page).nth(0)).toHaveAccessibleName('Year Pillar, 壬寅');
+  await expect(pillars(page).nth(1)).toHaveAccessibleName('Month Pillar, 癸卯');
   await expect(pillars(page).nth(2)).toHaveAccessibleName('Day Pillar, 丁卯');
-  await expect(pillars(page).nth(3)).toHaveAccessibleName('Hour Pillar, 丁未, locked');
+  await expect(pillars(page).nth(3)).toHaveAccessibleName('Hour Pillar, 丁未');
   await expect(page.getByText('Read as 14:00 local time in Chengdu')).toBeVisible();
   const panel = page.locator('#pillar-panel');
   await expect(panel).toContainText('丁 is the Yin Fire Day Master');
   await expect(panel).toContainText('Attachment');
   await pillars(page).nth(0).click();
-  await expect(page.getByTestId('locked-panel')).toBeVisible();
   await expect(panel).toContainText('Childhood and family roots');
-  await expect(panel).not.toContainText('壬 is Yang Water');
-  await expect(panel.getByRole('button', { name: 'Unlock Full Reading' })).toBeVisible();
+  await expect(panel).toContainText('壬 is Yang Water');
+  await pillars(page).nth(1).click(); await expect(panel).toContainText('癸 is Yin Water');
+  await pillars(page).nth(3).click(); await expect(panel).toContainText('丁 is Yin Fire');
+  await expect(page.getByTestId('locked-panel')).toHaveCount(0);
+  for (const gone of [/Unlock/, 'Restore Purchase']) await expect(page.getByRole('button', { name: gone })).toHaveCount(0);
+  await expect(page.getByText('$2.88')).toHaveCount(0); await expect(page.getByTestId('recovery-code')).toHaveCount(0);
+  await page.reload(); await expect(pillars(page).nth(0)).toHaveAccessibleName('Year Pillar, 壬寅');   // survives a refresh
 
   await addOwner(page);
   await expect(page.getByRole('heading', { name: 'Alex & Luna' })).toBeVisible();
   await expect(page.getByTestId('bond-title')).not.toBeEmpty();
-  for (const k of ['howPetSeesYou', 'whereYouMayClash', 'relationshipAdvice']) await expect(page.getByTestId(`bond-${k}`).locator('.frost')).toBeVisible();
+  for (const k of ['howPetSeesYou', 'whereYouMayClash', 'relationshipAdvice']) { await expect(page.getByTestId(`bond-${k}`).locator('.frost')).toHaveCount(0); await expect(page.getByTestId(`bond-${k}`).locator('p').first()).not.toBeEmpty(); }
+  await expect(page.getByRole('button', { name: /Unlock/ })).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'How Luna Sees You' })).toBeVisible();
   const body = await page.locator('main').innerText();
-  await expect(page.getByTestId('bond-percent')).toBeVisible();   // the percentage is free
+  await expect(page.getByTestId('bond-percent')).toBeVisible();
   expect(body).toMatch(/\d{1,3}\s*%/);
   expect(body).not.toContain('庚午');            // owner's chart is not displayed
 
@@ -90,110 +88,11 @@ test('free journey: no account, real chart, Day Pillar free, other pillars and c
   for (const secret of ['2022-03-15', '1990-07-20', '14:00', '2:00', 'Chengdu', 'San Francisco', 'Asia/', 'America/']) expect(api, secret).not.toContain(secret);
 });
 
-test('purchase: modal copy, mock checkout, verified unlock, recovery code, survives refresh', async ({ page }) => {
-  await luna(page); await toReading(page);
-  await page.getByRole('button', { name: /Unlock Full Reading/ }).first().click();
-  const dialog = page.getByRole('dialog');
-  await expect(dialog.getByRole('heading', { name: 'Full Hachi Reading' })).toBeVisible();
-  for (const t of ['Discover the whole story of Luna.', 'Complete personality reading.', 'Full compatibility reading.', 'Personalized relationship advice.', 'Illustrated reports to save and share.', '$2.88', 'One payment. No subscription.', 'Covers one pet and one owner and pet compatibility reading.']) await expect(dialog.getByText(t, { exact: false }).first()).toBeVisible();
-  await expect(dialog.getByRole('button', { name: 'Restore Purchase' })).toBeVisible();
-  await page.keyboard.press('Escape');
-  await expect(dialog).toHaveCount(0);                                   // can close and keep exploring
-  await expect(pillars(page).nth(0)).toHaveAccessibleName(/locked/);
 
-  await buy(page);
-  await expect(page).toHaveURL(/\/reading$/);
-  await expect(page.getByText('Your full reading is unlocked.')).toBeVisible({ timeout: 10000 });
-  await expect(pillars(page).nth(0)).toHaveAccessibleName('Year Pillar, 壬寅');
-  await pillars(page).nth(0).click();
-  await expect(page.locator('#pillar-panel')).toContainText('壬 is Yang Water');
-  await pillars(page).nth(1).click();
-  await expect(page.locator('#pillar-panel')).toContainText('癸 is Yin Water');
-  await pillars(page).nth(3).click();
-  await expect(page.locator('#pillar-panel')).toContainText('丁 is Yin Fire');
-  await expect(page.getByTestId('recovery-code')).toHaveText(/^HACHI-[A-Z2-9]{4}(-[A-Z2-9]{4}){3}$/);
-  await expect(page.getByRole('button', { name: /Unlock Full Reading/ })).toHaveCount(0);
 
-  await page.reload();
-  await expect(pillars(page).nth(0)).toHaveAccessibleName('Year Pillar, 壬寅');
-  await expect(page.getByTestId('recovery-code')).toBeVisible();
-  // the included compatibility reading needs no second payment
-  await addOwner(page);
-  for (const k of ['howPetSeesYou', 'whereYouMayClash', 'relationshipAdvice']) { await expect(page.getByTestId(`bond-${k}`).locator('.frost')).toHaveCount(0); await expect(page.getByTestId(`bond-${k}`).locator('p').first()).not.toBeEmpty(); }
-  await expect(page.getByRole('button', { name: /Unlock Full Reading/ })).toHaveCount(0);
-});
 
-test('cancelled and failed checkout: nothing unlocks, the user is told, and can try again', async ({ page }) => {
-  await luna(page); await toReading(page);
-  await buy(page, 'Cancel and go back');
-  await expect(page.getByText('Checkout was cancelled. Nothing was charged.')).toBeVisible();
-  await expect(pillars(page).nth(0)).toHaveAccessibleName(/locked/);
-  await page.getByRole('button', { name: 'Dismiss' }).click();
-  await buy(page, 'Simulate a failed payment');
-  await expect(page.getByText('The payment did not go through. Nothing was charged.')).toBeVisible();
-  await expect(pillars(page).nth(0)).toHaveAccessibleName(/locked/);
-  await expect(page.getByRole('heading', { name: 'Luna' })).toBeVisible();   // reading preserved through checkout
-});
 
-test('delayed confirmation: stays locked while confirming, unlocks when the payment is verified', async ({ page }) => {
-  await luna(page); await toReading(page);
-  await buy(page, 'Pay, confirm after 4 seconds');
-  await expect(page.getByText('Confirming your payment...')).toBeVisible();
-  await expect(pillars(page).nth(0)).toHaveAccessibleName(/locked/);
-  await expect(page.getByText('Your full reading is unlocked.')).toBeVisible({ timeout: 15000 });
-  await expect(pillars(page).nth(0)).toHaveAccessibleName('Year Pillar, 壬寅');
-});
 
-test('purchase from the compatibility preview returns there and reveals the three sections', async ({ page }) => {
-  await luna(page); await toReading(page); await addOwner(page);
-  await buy(page);
-  await expect(page).toHaveURL(/\/bond\/result$/);
-  await expect(page.getByText('Your full reading is unlocked.')).toBeVisible({ timeout: 10000 });
-  await expect(page.getByTestId('bond-relationshipAdvice').locator('.frost')).toHaveCount(0);
-});
-
-test('bypass attempts: local flags, forged success address and direct API calls reveal nothing', async ({ page }) => {
-  await luna(page); await toReading(page);
-  const year = readFileSync(new URL('../../server/content/libraries/year.json', import.meta.url), 'utf8');
-  const secret = JSON.parse(year).entries['壬寅'].text.slice(0, 50);
-  await page.evaluate(() => { localStorage.setItem('premium', 'true'); localStorage.setItem('hachi.premium', '1'); sessionStorage.setItem('unlock', 'celebrating'); });
-  await page.goto('/reading?checkout=success');
-  await expect(page.getByText('Confirming your payment...')).toBeVisible();
-  await expect(pillars(page).nth(0)).toHaveAccessibleName(/locked/);
-  const direct = await page.evaluate(async () => {
-    const token = localStorage.getItem('hachi.token.v1');
-    const h = { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' };
-    const a = await (await fetch('/api/reading', { headers: h })).text();
-    const b = await (await fetch('/api/reading', { method: 'PUT', headers: h, body: JSON.stringify({ species: 'dog', premium: true, chart: { year: { status: 'ok', ganzhi: '壬寅' }, month: { status: 'ok', ganzhi: '癸卯' }, day: { status: 'ok', ganzhi: '丁卯' }, hour: { status: 'ok', ganzhi: '丁未' } } }) })).text();
-    const c = (await fetch('/api/webhooks/mock', { method: 'POST', body: JSON.stringify({ id: 'x', type: 'paid', session: 'cs_mock_guess' }) })).status;
-    const libs = await Promise.all(['/server/content/libraries/year.json', '/content/libraries/year.json', '/assets/year.json', '/year.json'].map(async (u) => (await fetch(u)).headers.get('content-type') ?? ''));
-    const scripts = await Promise.all([...document.querySelectorAll('script[src],link[rel=modulepreload]')].map(async (e) => (await fetch((e as any).src || (e as any).href)).text()));
-    return { a, b, c, libs, js: scripts.join('\n') };
-  });
-  expect(direct.a).not.toContain(secret); expect(direct.b).not.toContain(secret); expect(direct.c).toBe(400);
-  expect(direct.libs.every((t) => !t.includes('json'))).toBe(true);
-  expect(direct.js).not.toContain(secret);
-});
-
-test('restore on another device with the recovery code', async ({ page, browser }) => {
-  await luna(page); await toReading(page); await buy(page);
-  await expect(page.getByTestId('recovery-code')).toBeVisible({ timeout: 10000 });
-  const code = (await page.getByTestId('recovery-code').innerText()).trim();
-  const other = await browser.newContext();
-  const p2 = await other.newPage();
-  await p2.goto('http://127.0.0.1:4173/');
-  await p2.getByRole('button', { name: 'Restore Purchase' }).click();
-  await p2.getByLabel('Recovery code').fill('HACHI-AAAA-BBBB-CCCC-DDDD');
-  await p2.getByRole('button', { name: 'Restore my reading' }).click();
-  await expect(p2.getByRole('alert')).toContainText('No active purchase matches that code.');
-  await p2.getByLabel('Recovery code').fill(code.toLowerCase());
-  await p2.getByRole('button', { name: 'Restore my reading' }).click();
-  await expect(p2.getByRole('heading', { name: 'Luna' })).toBeVisible();
-  await expect(p2.getByRole('group', { name: /Four Pillars/ }).getByRole('button').nth(0)).toHaveAccessibleName('Year Pillar, 壬寅');
-  await p2.getByRole('group', { name: /Four Pillars/ }).getByRole('button').nth(0).click();
-  await expect(p2.locator('#pillar-panel')).toContainText('壬 is Yang Water');
-  await other.close();
-});
 
 test('returning visitor: the reading comes back after closing the tab, without birth details', async ({ page, context }) => {
   await luna(page); await toReading(page);
@@ -304,7 +203,7 @@ test('deep links without data fall back safely', async ({ page }) => {
   for (const path of ['/reading', '/bond/result', '/nowhere']) { await page.goto(path); await expect(page.getByRole('button', { name: 'Start Reading' })).toBeVisible(); }
 });
 
-test('keyboard only: reading flow, combobox, purchase dialog focus trap', async ({ page }) => {
+test('keyboard only: reading flow, combobox, share dialog focus trap', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('button', { name: 'Start Reading' })).toBeVisible();
   await page.keyboard.press('Tab');
@@ -326,21 +225,20 @@ test('keyboard only: reading flow, combobox, purchase dialog focus trap', async 
   const year = page.getByRole('button', { name: /Year Pillar/ });
   await year.focus(); await page.keyboard.press('Enter');
   await expect(year).toHaveAttribute('aria-pressed', 'true');
-  await page.getByTestId('locked-panel').getByRole('button', { name: 'Unlock Full Reading' }).focus(); await page.keyboard.press('Enter');
+  await expect(page.locator('#pillar-panel')).toContainText('壬 is Yang Water');
+  await page.getByRole('button', { name: 'Share', exact: true }).focus(); await page.keyboard.press('Enter');
   const dialog = page.getByRole('dialog'); await expect(dialog).toBeVisible();
   for (let i = 0; i < 6; i++) { await page.keyboard.press('Tab'); expect(await page.evaluate(() => !!document.activeElement?.closest('[role=dialog]'))).toBe(true); }
   await page.keyboard.press('Escape'); await expect(dialog).toHaveCount(0);
 });
 
-test('reduced motion: loader and unlock still complete, without animation', async ({ page }) => {
+test('reduced motion: the loader still completes, without animation', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await luna(page);
   await page.getByRole('button', { name: 'Continue' }).click();
   await expect(page.getByRole('img', { name: '木 Wood' })).toBeVisible();
   expect(await page.locator('.orbs').evaluate((e) => getComputedStyle(e).animationName)).toBe('none');
   await expect(page.getByRole('heading', { name: /Four Pillars/ })).toBeVisible({ timeout: 12000 });
-  await buy(page);
-  await expect(page.getByText('Your full reading is unlocked.')).toBeVisible({ timeout: 10000 });
   await expect(pillars(page).nth(0)).toHaveAccessibleName('Year Pillar, 壬寅');
 });
 
@@ -348,7 +246,7 @@ test('desktop: a phone-width column, illustrations not stretched, modal centred'
   await page.setViewportSize({ width: 1440, height: 900 });
   await luna(page); await toReading(page);
   expect((await page.locator('main.frame').boundingBox())!.width).toBeLessThanOrEqual(430);
-  await page.getByRole('button', { name: /Unlock Full Reading/ }).first().click();
+  await page.getByRole('button', { name: 'Share', exact: true }).click();
   const b = (await page.getByRole('dialog').boundingBox())!;
   expect(b.width).toBeLessThanOrEqual(430); expect(b.y).toBeGreaterThan(20); expect(Math.abs(b.x + b.width / 2 - 720)).toBeLessThan(4);
 });
@@ -357,11 +255,11 @@ test('small phone (320 px): no sideways scrolling on any screen', async ({ page 
   const noOverflow = async () => expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth && (document.querySelector('main.frame') as HTMLElement).scrollWidth <= window.innerWidth)).toBe(true);
   await page.goto('/'); await noOverflow();
   await luna(page); await noOverflow(); await toReading(page); await noOverflow();
-  await page.getByRole('button', { name: /Unlock Full Reading/ }).first().click(); await noOverflow(); await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Share', exact: true }).click(); await noOverflow(); await page.keyboard.press('Escape');
   await addOwner(page); await noOverflow();
 });
 
-test('share: free personality card as a 1080 x 1350 PNG, long names, no private details, no PDF or app-specific buttons', async ({ page }) => {
+test('share: personality card as a 1080 x 1350 PNG, long names, no private details, no PDF or app-specific buttons', async ({ page }) => {
   await fillPet(page, { name: 'Sir Reginald Fluffington the Third Esq', date: '2022-03-15', time: '14:00', place: 'Chengdu' }); await toReading(page);
   await page.getByRole('button', { name: 'Share', exact: true }).click();
   const dialog = page.getByRole('dialog');
@@ -377,15 +275,11 @@ test('share: free personality card as a 1080 x 1350 PNG, long names, no private 
   const [d2] = await Promise.all([page.waitForEvent('download'), dialog.getByRole('button', { name: 'Save Image' }).click()]);
   expect(d2.suggestedFilename()).not.toMatch(/reginald/i);
   await expect(dialog.getByRole('status')).not.toContainText(/posted|published/i);
-  // premium items send a free user to the purchase modal, not to a second paywall
-  await dialog.getByRole('button', { name: /Save Full Reading/ }).click();
-  await expect(page.getByRole('button', { name: 'Unlock Everything' })).toBeVisible();
+  await expect(dialog.getByRole('button', { name: 'Compatibility' })).toBeDisabled();   // no owner details yet
 });
 
-test('share (premium): compatibility card with percentage and chosen paw, Full Reading as PNG, default noon hour', async ({ page }) => {
+test('share: compatibility card with percentage and chosen paw, Full Reading as PNG, default noon hour', async ({ page }) => {
   await fillPet(page, { name: 'Luna', date: '2022-03-15', place: 'Chengdu' }); await toReading(page);     // no birth time
-  await buy(page);
-  await expect(page.getByText('Your full reading is unlocked.')).toBeVisible({ timeout: 10000 });
   await addOwner(page);
   await expect(page.getByTestId('bond-percent')).toHaveAttribute('aria-label', /^Compatibility \d{1,3} percent/);
   // the paw is chosen automatically from the breed match (Cavalier -> dog golden); there is no manual picker
@@ -412,7 +306,6 @@ test('accessibility scan on every screen and dialog (axe, WCAG A/AA; colour cont
     expect(r.violations.map((v) => `${name}: ${v.id} (${v.nodes.length})`)).toEqual([]);
   };
   await page.goto('/'); await expect(page.getByRole('button', { name: 'Start Reading' })).toBeVisible(); await scan('welcome');
-  await page.getByRole('button', { name: 'Restore Purchase' }).click(); await scan('restore dialog'); await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'Start Reading' }).click(); await scan('pet');
   await page.getByLabel('Pet name').fill('Luna'); await page.getByLabel('Pet birthday').fill('2022-03-15');
   await expect(page.getByRole('button', { name: /sample/i })).toHaveCount(0);
@@ -420,8 +313,7 @@ test('accessibility scan on every screen and dialog (axe, WCAG A/AA; colour cont
   await expect(page.getByRole('img', { name: '木 Wood' })).toBeVisible(); await scan('preparing');
   await expect(page.getByRole('heading', { name: /Four Pillars/ })).toBeVisible({ timeout: 12000 });
   await page.waitForTimeout(700); await scan('reading');
-  await pillars(page).nth(0).click(); await scan('locked pillar');
-  await page.getByRole('button', { name: /Unlock Full Reading/ }).first().click(); await scan('purchase dialog'); await page.keyboard.press('Escape');
+  await pillars(page).nth(0).click(); await scan('year pillar');
   await page.getByRole('button', { name: 'Share', exact: true }).click(); await expect(page.getByTestId('share-preview')).toBeVisible({ timeout: 15000 }); await scan('share dialog'); await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'Compatibility Reading' }).click(); await scan('owner form');
   await page.getByLabel('Your name').fill('Alex'); await page.getByLabel('Your birthday').fill('1990-07-20');
@@ -444,10 +336,6 @@ test('all ten relationship archetypes render: title, tagline, three sections wit
     await page.getByRole('button', { name: 'Reveal Our Bond' }).click();
     await expect(page.getByTestId('bond-title'), f.id).toHaveText(e.title);
     await expect(page.getByTestId('bond-tagline')).toHaveText(e.tagline);
-    await expect(page.getByTestId('bond-howPetSeesYou').locator('.frost')).toHaveCount(1); // locked until paid
-    await expect(page.getByText(e.where_you_may_clash.replaceAll('{pet}', 'Mochi'))).toHaveCount(0);
-    await buy(page);
-    await expect(page.getByText('Your full reading is unlocked.')).toBeVisible({ timeout: 15000 });
     await expect(page.getByRole('heading', { name: 'How Mochi Sees You' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Where You May Clash' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Relationship Advice' })).toBeVisible();

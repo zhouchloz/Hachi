@@ -220,7 +220,7 @@ function cardBlock(items: Item[], lift = 0): HTMLCanvasElement {
 }
 /**
  * The complete reading as one or more tall PNG-ready canvases, 1080 wide. Contains only what the server
- * returned for this reading (so only unlocked text), no buttons, locks or other controls.
+ * returned for this reading , no buttons or other controls.
  */
 export async function drawFullReading(view: ReadingView, petName: string, ownerName: string | null, paw: PawId): Promise<HTMLCanvasElement[]> {
   await fontsReady();
@@ -239,7 +239,7 @@ export async function drawFullReading(view: ReadingView, petName: string, ownerN
     const p = view.pillars?.[k];
     if (!p || p.status === 'unavailable') continue;
     const entries = p.entry ? [p.entry] : p.candidates ?? [];
-    if (!entries.length) continue; // not unlocked: nothing to show, and no lock is drawn
+    if (!entries.length) continue; // nothing to show for this pillar
     const items: Item[] = [{ t: 'over', text: `${k} pillar` }, { t: 'h', text: p.title, size: 44 }];
     entries.forEach((e, i) => {
       if (entries.length > 1) items.push({ t: 'p', text: `${i === 0 ? 'If born earlier' : 'If born later'} (${e.ganzhi})`, size: 26, color: C.inkSoft, italic: true });

@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { BackButton, Disclaimer, GlassButton, ShareButton, Sky } from '../components/ui';
-import { LockIcon, RecoveryCard, UnlockStatus, useCheckoutReturn } from '../components/Premium';
 import { ShareModal } from '../share/ShareModal';
 import { fillName } from '../share/text';
 import { BondArt, PercentRing } from '../bond/BondArt';
@@ -12,9 +11,8 @@ const SECTIONS = [['howPetSeesYou', 'How {pet} Sees You'], ['whereYouMayClash', 
 
 export default function CompatibilityResult() {
   const nav = useNavigate();
-  const { pet, owner, view, booting, reset, confirmPurchase, setPurchaseOpen, unlock } = useSession();
+  const { pet, owner, view, booting, reset } = useSession();
   const [sharing, setSharing] = useState(false);
-  useCheckoutReturn();
   if (booting) return <Sky><span className="sr-only">Loading</span></Sky>;
   if (!view?.chart) return <Navigate to={pet.date ? '/preparing' : '/'} replace />;
   if (!view.compatibility) return <Navigate to="/bond" replace />;
@@ -26,7 +24,7 @@ export default function CompatibilityResult() {
 
   return (
     <Sky>
-      <section className={'screen bond' + (unlock === 'celebrating' ? ' is-unlocking' : '')}>
+      <section className={'screen bond'}>
         <header className="topbar"><BackButton onClick={() => nav('/reading')} label="Back to analysis" /><ShareButton onClick={() => setSharing(true)} label="Share Results" /></header>
         <div className="titleblock">
           <p className="overline onsky">Compatibility reading</p>
@@ -39,23 +37,19 @@ export default function CompatibilityResult() {
           <h2 className="archetype center" data-testid="bond-title">{c.archetypeTitle}</h2>
           <p className="center tagline" data-testid="bond-tagline">{c.tagline}</p>
         </div>
-        <UnlockStatus onRetry={confirmPurchase} />
         {SECTIONS.map(([key, heading]) => (
-          <div className={'card' + (c.locked ? ' panel--locked' : ' reveal')} key={key} data-testid={`bond-${key}`}>
-            <h2 className="heading">{c.locked && <LockIcon />} {fill(heading)}</h2>
-            {c.sections ? <p>{fill(c.sections[key])}</p> : <div className="frost frost--small" aria-hidden="true"><i /><i /><i /></div>}
-            {c.locked && <p className="sr-only">Locked. Part of the Full Hachi Reading.</p>}
+          <div className="card reveal" key={key} data-testid={`bond-${key}`}>
+            <h2 className="heading">{fill(heading)}</h2>
+            <p>{fill(c.sections[key])}</p>
           </div>
         ))}
         <div className="cta stack">
-          {c.locked && <GlassButton className="btn--gold" onClick={() => setPurchaseOpen(true)}><LockIcon /> Unlock Full Reading · {view.product.price}</GlassButton>}
           <GlassButton quiet onClick={() => nav('/reading')}>Back to {petName === 'Your pet' ? 'the' : `${petName}'s`} analysis</GlassButton>
           <button type="button" className="textlink onsky" onClick={() => nav('/bond')}>Edit my details</button>
           <button type="button" className="textlink onsky" onClick={() => { reset(); nav('/'); }}>Back to home</button>
         </div>
-        <RecoveryCard />
         <Disclaimer />
-        {sharing && <ShareModal initial={view.premium ? 'compatibility' : 'personality'} onClose={() => setSharing(false)} />}
+        {sharing && <ShareModal initial="compatibility" onClose={() => setSharing(false)} />}
       </section>
     </Sky>
   );

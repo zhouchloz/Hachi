@@ -3,12 +3,13 @@
 Pet personality and owner and pet compatibility readings based on the Four Pillars (BaZi, 八字).
 Account-free. No generative AI anywhere: every reading is a curated, prewritten text chosen by calculation.
 
-**Status: development build.** The whole journey works against a mock payment provider and an in-memory
-database. Stripe, Supabase, GitHub and Vercel are prepared but unverified. See `docs/LIMITATIONS.md`.
+**Status: preview build.** The whole reading is free: there are no payments, locks or recovery codes.
+Readings are stored in Supabase when it is configured, otherwise in memory. Some documents under `docs/` still describe
+the earlier paid version and are out of date where they mention payments.
 
 - Frontend: React 18, TypeScript, Vite.
 - Backend: one framework-free handler (`server/lib/app.ts`), run as a Vercel function (`server/vercel-entry.ts (bundled to api/index.js)`) and
-  as Vite middleware locally. Storage and payments sit behind interfaces with mock and real implementations.
+  as Vite middleware locally. Storage sits behind an interface with an in-memory and a Supabase implementation.
 
 ## Requirements
 
@@ -17,12 +18,11 @@ Node.js 20+, npm 10+.
 ## Local development
 
     npm install
-    cp .env.example .env.local      # optional; defaults are mock payments + in-memory storage
+    cp .env.example .env.local      # optional; default is in-memory storage
     npm run dev                     # app and API at http://localhost:5173
 
     npm run build && npm run preview    # production build at http://127.0.0.1:4173
 
-The mock checkout page stands in for Stripe: Pay, pay with delayed confirmation, fail, or cancel.
 
 ## Tests
 
@@ -30,7 +30,7 @@ The mock checkout page stands in for Stripe: Pay, pay with delayed confirmation,
 
 | Command | Covers |
 |---|---|
-| `npm test` | 4 pillar libraries (240 entries), engine regression and time zones, compatibility method and all ten ranges, API: sessions, locks, payments, webhooks, refunds, recovery, corrections; asset mapping; name substitution |
+| `npm test` | 4 pillar libraries (240 entries), engine regression and time zones, compatibility method and all ten ranges, API: sessions, webhooks, refunds, recovery, corrections; asset mapping; name substitution |
 | `npm run check:bundle` | No library text, secrets or server code in `dist/` |
 | `npm run test:e2e` | Whole journey in a browser: free flow, purchase, cancel, fail, delay, bypass attempts, restore on another device, share images (PNG), keyboard, reduced motion, small and large screens, axe |
 
@@ -40,16 +40,15 @@ End-to-end tests need a browser: `npx playwright install chromium` (or set `CHRO
 
     server/vercel-entry.ts (bundled to api/index.js)               Vercel function entry
     server/
-      lib/app.ts               routes, access rules, payment events
+      lib/app.ts               routes
       lib/store.ts             MemoryStore (dev/test) and SupabaseStore
-      lib/payments.ts          price, MockProvider, StripeProvider
       lib/env.ts               environment wiring and production guards
       content/libraries/       year, month, day, hour: 60 entries each (server only)
       content/compatibility.json   ten relationship archetypes (owner's text, verbatim)
       content/day-titles.json  personality titles, replaceable without code changes
     src/
       pages/                   Welcome, PetDetails, Preparing, Reading, Compatibility, CompatibilityResult
-      components/              UI, PlaceField, PillarPanel, Premium (lock, purchase, restore, unlock)
+      components/              UI, PlaceField, PillarPanel, Sheet
       animation/               CelestialLoader
       engine/bazi.ts           Four Pillars calculation
       compatibility/analysis.ts    chart-to-chart interactions (八字合盘)
@@ -79,7 +78,6 @@ See `.env.example`. Nothing secret is ever given a `VITE_` name.
 
 - `docs/COMPATIBILITY_METHOD.md`: scoring weights, assumptions, limits
 - `docs/CONVENTIONS.md`: time zone, solar time, solar terms, day rollover, unknown times
-- `docs/PAYMENTS.md`: flow, Stripe setup, data model
 - `docs/SECURITY.md`, `docs/DEPLOYMENT.md`, `docs/MISSING_ASSETS.md`, `docs/LIMITATIONS.md`
 - `docs/VALIDATION_REPORT.md`, `docs/REFERENCE_COMPARISON.md`: earlier phase, kept for reference
 

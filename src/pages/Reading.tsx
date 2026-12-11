@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { ArrowIcon, BackButton, Disclaimer, GlassButton, ShareButton, Sky } from '../components/ui';
 import { PILLAR_META, PillarPanel, elClass } from '../components/PillarPanel';
-import { LockIcon, RecoveryCard, UnlockStatus, useCheckoutReturn } from '../components/Premium';
 import { ShareModal } from '../share/ShareModal';
 import { pillarOfGanzhi } from '../engine/bazi';
 import type { PillarKey } from '../lib/api';
@@ -12,9 +11,8 @@ const ORDER: PillarKey[] = ['year', 'month', 'day', 'hour'];
 
 export default function Reading() {
   const nav = useNavigate();
-  const { pet, view, petChart, booting, selected, setSelected, reset, unlock, confirmPurchase, setPurchaseOpen } = useSession();
+  const { pet, view, petChart, booting, selected, setSelected, reset } = useSession();
   const [sharing, setSharing] = useState(false);
-  useCheckoutReturn();
   if (booting) return <Sky><span className="sr-only">Loading your reading</span></Sky>;
   if (!view?.chart || !view.pillars || !view.summary) return <Navigate to={pet.date ? '/preparing' : '/'} replace />;
   const { chart, pillars, summary } = view;
@@ -28,11 +26,10 @@ export default function Reading() {
     : timeWasAssumed(pet.time) ? 'No birth time given, so 12:00 noon is used.'
     : pet.place ? `Read as ${petChart.input.time} local time in ${pet.place.city}.`
     : `Read as ${petChart.input.time} local clock time, no time zone assumed.`;
-  const celebrating = unlock === 'celebrating';
 
   return (
     <Sky>
-      <section className={'screen analysis' + (celebrating ? ' is-unlocking' : '')}>
+      <section className={'screen analysis'}>
         <header className="topbar"><BackButton onClick={() => nav('/pet')} label="Back to pet details" /><ShareButton onClick={() => setSharing(true)} /></header>
         <div className={'peek' + (portrait?.path ? '' : ' peek--none')}>
           {portrait?.path && (
@@ -51,21 +48,16 @@ export default function Reading() {
           </div>
         </div>
 
-        <UnlockStatus onRetry={confirmPurchase} />
-
         <h2 className="heading onsky">Four Pillars <span className="cn" lang="zh">八字命盘</span></h2>
         <div className="pillars" role="group" aria-label="Four Pillars. Choose one to read it.">
           {ORDER.map((k) => {
             const r = chart[k];
             const label = PILLAR_META[k].label;
-            const locked = pillars[k].locked;
             const state = r.status === 'ok' ? r.ganzhi : r.status === 'unavailable' ? 'unavailable' : 'one of two';
             const p = r.status === 'ok' ? pillarOfGanzhi(r.ganzhi!) : null;
             return (
               <button key={k} type="button" className={'pillar' + (r.status !== 'ok' ? ' pillar--off' : '')} aria-pressed={selected === k} aria-controls="pillar-panel" onClick={() => pick(k)}
-                aria-label={`${label} Pillar, ${state}${locked ? ', locked' : ''}`}>
-                {locked && <LockIcon className="lock--pillar" />}
-                {celebrating && pillars[k].premiumOnly && r.status !== 'unavailable' && <span className="stars-burst" aria-hidden="true"><i /><i /><i /><i /></span>}
+                aria-label={`${label} Pillar, ${state}`}>
                 <small>{label}</small>
                 {p && <><b lang="zh" className={elClass(p.stemElement)}>{p.stem}</b><b lang="zh" className={elClass(p.branchElement)}>{p.branch}</b></>}
                 {r.status === 'unavailable' && <><b aria-hidden="true">–</b><b aria-hidden="true">–</b></>}
@@ -75,18 +67,16 @@ export default function Reading() {
           })}
         </div>
 
-        <PillarPanel key={selected + String(view.premium)} pillar={selected} view={pillars[selected]} ganzhi={sel.status === 'ok' ? sel.ganzhi! : null} candidates={sel.status === 'uncertain' ? sel.candidates : undefined}
+        <PillarPanel key={selected} pillar={selected} view={pillars[selected]} ganzhi={sel.status === 'ok' ? sel.ganzhi! : null} candidates={sel.status === 'uncertain' ? sel.candidates : undefined}
           uncertainNote={local?.status === 'uncertain' ? local.note : undefined} dayNote={selected === 'day' ? petChart?.pillars.day.note : undefined}
-          onAddDetails={() => nav('/pet')} onUnlock={() => setPurchaseOpen(true)} />
+          onAddDetails={() => nav('/pet')} />
 
         {timeNote && <p className="note note--line"><span className="oneline">{timeNote}</span>{petChart!.warnings.filter((w) => w.includes('boundary')).map((w) => <span key={w}><br />{w}</span>)}</p>}
 
         <div className="cta stack">
           <GlassButton onClick={() => nav(view.compatibility ? '/bond/result' : '/bond')}>Compatibility Reading <ArrowIcon /></GlassButton>
-          {!view.premium && <GlassButton className="btn--gold" onClick={() => setPurchaseOpen(true)}><LockIcon /> Unlock Full Reading · {view.product.price}</GlassButton>}
           <button type="button" className="textlink onsky" onClick={() => { reset(); nav('/'); }}>Start a new reading</button>
         </div>
-        <RecoveryCard />
         <Disclaimer />
         {sharing && <ShareModal initial="personality" onClose={() => setSharing(false)} />}
       </section>

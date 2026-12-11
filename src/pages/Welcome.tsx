@@ -1,11 +1,8 @@
-import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { RestoreModal } from '../components/Premium';
 import { ArrowIcon, GlassButton, Sky, Sparkle, asset } from '../components/ui';
 
 export default function Welcome() {
   const nav = useNavigate();
-  const [restoring, setRestoring] = useState(false);
   return (
     <Sky mountains>
       <section className="screen welcome">
@@ -20,11 +17,9 @@ export default function Welcome() {
         <div className="cta stack">
           <GlassButton onClick={() => nav('/pet')}>Start Reading <ArrowIcon /></GlassButton>
           <nav className="footlinks" aria-label="Footer">
-            <button type="button" className="textlink onsky" onClick={() => setRestoring(true)}>Restore Purchase</button>
             <a className="textlink onsky" href={import.meta.env.BASE_URL + 'legal.html'}>Privacy and terms</a>
           </nav>
         </div>
-        {restoring && <RestoreModal onClose={() => setRestoring(false)} onRestored={() => nav('/reading')} />}
       </section>
     </Sky>
   );

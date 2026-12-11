@@ -1,5 +1,5 @@
 // server/lib/app.ts
-import { createHash, createHmac as createHmac2, randomBytes as randomBytes2, randomUUID } from "node:crypto";
+import { createHash, randomBytes, randomUUID } from "node:crypto";
 
 // src/compatibility/analysis.ts
 var METHOD_VERSION = "1.0.0";
@@ -2106,103 +2106,8 @@ var day_titles_default = {
   }
 };
 
-// server/lib/payments.ts
-import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
-var PRODUCT = { name: "Full Hachi Reading", amount: 288, currency: "usd", description: "One pet\u2019s complete personality reading and one owner and pet compatibility reading. One-time payment." };
-var hmac = (secret, data) => createHmac("sha256", secret).update(data).digest("hex");
-var enc = new TextEncoder();
-var safeEq = (a, b) => a.length === b.length && timingSafeEqual(enc.encode(a), enc.encode(b));
-var TOLERANCE_S = 300;
-function verifyTimestamped(header, rawBody, secret) {
-  const parts = Object.fromEntries((header ?? "").split(",").map((p) => p.split("=")));
-  const t = Number(parts.t);
-  if (!t || !parts.v1) throw new Error("missing signature");
-  if (Math.abs(Date.now() / 1e3 - t) > TOLERANCE_S) throw new Error("stale signature");
-  if (!safeEq(hmac(secret, `${t}.${rawBody}`), parts.v1)) throw new Error("bad signature");
-}
-var signTimestamped = (rawBody, secret, t = Math.floor(Date.now() / 1e3)) => `t=${t},v1=${hmac(secret, `${t}.${rawBody}`)}`;
-var MockProvider = class {
-  constructor(secret) {
-    this.secret = secret;
-    this.name = "mock";
-  }
-  async createCheckout(req) {
-    const providerSessionId = "cs_mock_" + randomBytes(12).toString("hex");
-    const q = new URLSearchParams({ session: providerSessionId, success: req.successUrl, cancel: req.cancelUrl });
-    return { providerSessionId, url: `/api/mock-checkout?${q}` };
-  }
-  parseWebhook(rawBody, headers) {
-    verifyTimestamped(headers["mock-signature"], rawBody, this.secret);
-    const e = JSON.parse(rawBody);
-    return { id: e.id, type: e.type, providerSessionId: e.session, paymentRef: e.session ? "pi_" + e.session : null };
-  }
-  /** Builds a signed event exactly as the mock "payment service" would deliver it. */
-  event(type, session, id = "evt_mock_" + randomBytes(8).toString("hex")) {
-    const body = JSON.stringify({ id, type, session });
-    return { body, headers: { "mock-signature": signTimestamped(body, this.secret) } };
-  }
-};
-var StripeProvider = class {
-  constructor(secretKey, webhookSecret, http = fetch) {
-    this.secretKey = secretKey;
-    this.webhookSecret = webhookSecret;
-    this.http = http;
-    this.name = "stripe";
-  }
-  async confirmPaid(providerSessionId, expect) {
-    const res = await this.http(`https://api.stripe.com/v1/checkout/sessions/${encodeURIComponent(providerSessionId)}`, { headers: { Authorization: `Bearer ${this.secretKey}` } });
-    if (!res.ok) throw new Error(`stripe ${res.status} while confirming the session`);
-    const s = await res.json();
-    if (s.payment_status !== "paid" || s.mode !== "payment" || s.metadata?.payment_id !== expect.paymentId) return false;
-    if (s.currency === PRODUCT.currency && s.amount_total !== PRODUCT.amount) return false;
-    const conv = s.currency_conversion;
-    if (s.currency !== PRODUCT.currency && conv?.source_currency === PRODUCT.currency && conv.amount_total != null && Number(conv.amount_total) !== PRODUCT.amount) return false;
-    return true;
-  }
-  async createCheckout(req) {
-    const form = new URLSearchParams({
-      mode: "payment",
-      success_url: req.successUrl,
-      cancel_url: req.cancelUrl,
-      client_reference_id: req.readingId,
-      "metadata[payment_id]": req.paymentId,
-      "metadata[reading_id]": req.readingId,
-      "line_items[0][quantity]": "1",
-      "line_items[0][price_data][currency]": PRODUCT.currency,
-      "line_items[0][price_data][unit_amount]": String(PRODUCT.amount),
-      "line_items[0][price_data][product_data][name]": PRODUCT.name,
-      "line_items[0][price_data][product_data][description]": PRODUCT.description
-      // payment methods are not listed here: Stripe offers what the account has enabled (cards, Apple Pay, Alipay where eligible)
-    });
-    const res = await this.http("https://api.stripe.com/v1/checkout/sessions", { method: "POST", headers: { Authorization: `Bearer ${this.secretKey}`, "Content-Type": "application/x-www-form-urlencoded", "Idempotency-Key": req.paymentId }, body: form });
-    const json2 = await res.json();
-    if (!res.ok) throw new Error(`stripe ${res.status}: ${json2?.error?.message ?? "error"}`);
-    return { providerSessionId: json2.id, url: json2.url };
-  }
-  parseWebhook(rawBody, headers) {
-    verifyTimestamped(headers["stripe-signature"], rawBody, this.webhookSecret);
-    const e = JSON.parse(rawBody);
-    const o = e.data?.object ?? {};
-    switch (e.type) {
-      case "checkout.session.completed":
-        return { id: e.id, type: o.payment_status === "paid" ? "paid" : "ignored", providerSessionId: o.id, paymentRef: o.payment_intent ?? null };
-      case "checkout.session.async_payment_succeeded":
-        return { id: e.id, type: "paid", providerSessionId: o.id, paymentRef: o.payment_intent ?? null };
-      case "checkout.session.async_payment_failed":
-        return { id: e.id, type: "failed", providerSessionId: o.id };
-      case "checkout.session.expired":
-        return { id: e.id, type: "expired", providerSessionId: o.id };
-      case "charge.refunded":
-        return { id: e.id, type: "refunded", providerSessionId: null, paymentRef: o.payment_intent ?? null };
-      default:
-        return { id: e.id, type: "ignored", providerSessionId: null };
-    }
-  }
-};
-
 // server/lib/app.ts
 var LIBRARY_VERSION = `pillars-1.0.0+compat-${compatibility_default.version}+titles-${day_titles_default.version}`;
-var MAX_CORRECTIONS = 3;
 var GAN2 = "\u7532\u4E59\u4E19\u4E01\u620A\u5DF1\u5E9A\u8F9B\u58EC\u7678";
 var ZHI = "\u5B50\u4E11\u5BC5\u536F\u8FB0\u5DF3\u5348\u672A\u7533\u9149\u620C\u4EA5";
 var SIXTY = new Set(Array.from({ length: 60 }, (_, i) => GAN2[i % 10] + ZHI[i % 12]));
@@ -2236,34 +2141,15 @@ function validChart(c, requireDay = true) {
 var slim = (c) => Object.fromEntries(KEYS.map((k) => [k, c[k].status === "ok" ? { status: "ok", ganzhi: c[k].ganzhi } : c[k].status === "uncertain" ? { status: "uncertain", candidates: c[k].candidates } : { status: "unavailable" }]));
 var sameChart = (a, b) => !!a && JSON.stringify(slim(a)) === JSON.stringify(slim(b));
 var pillarsOf = (c) => ({ year: c.year.status === "ok" ? c.year.ganzhi : null, month: c.month.status === "ok" ? c.month.ganzhi : null, day: c.day.ganzhi, hour: c.hour.status === "ok" ? c.hour.ganzhi : null });
-function recoveryCodeFor(readingId, secret) {
-  const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-  const bytes = createHmac2("sha256", secret).update("recovery:" + readingId).digest();
-  let out = "";
-  for (let i = 0; i < 16; i++) out += alphabet[bytes[i] % 32];
-  return `HACHI-${out.slice(0, 4)}-${out.slice(4, 8)}-${out.slice(8, 12)}-${out.slice(12, 16)}`;
-}
-var normCode = (s) => s.toUpperCase().replace(/[^A-Z0-9]/g, "").replace(/^HACHI/, "");
-var attempts = /* @__PURE__ */ new Map();
-function limited(key, max, windowMs, now) {
-  const list = (attempts.get(key) ?? []).filter((t) => now - t < windowMs);
-  list.push(now);
-  attempts.set(key, list);
-  return list.length > max;
-}
 function entryView(key, ganzhi) {
   const e = LIBS[key].entries[ganzhi];
   if (key === "day") return { ganzhi, summary: e.summary, interpretation: e.interpretation, catMatch: e.catMatch, dogMatch: e.dogMatch, mischief: e.mischief, attachment: e.attachment };
   if (key === "month") return { ganzhi, archetypeTitle: e.archetypeTitle, text: e.text };
   return { ganzhi, text: e.text };
 }
-function readingView(r, premium, ent, env) {
+function readingView(r) {
   const chart = r.pet_chart;
-  const view = { species: r.species, petName: r.pet_name, ownerName: r.owner_name, premium, product: { name: PRODUCT.name, price: "$2.88", currency: "USD" }, libraryVersion: LIBRARY_VERSION, chart, pillars: null, summary: null, compatibility: null };
-  if (premium && ent) {
-    view.recoveryCode = recoveryCodeFor(r.id, env.recoverySecret);
-    view.correctionsLeft = { pet: MAX_CORRECTIONS - r.pet_corrections, owner: MAX_CORRECTIONS - r.owner_corrections };
-  }
+  const view = { species: r.species, petName: r.pet_name, ownerName: r.owner_name, libraryVersion: LIBRARY_VERSION, chart, pillars: null, summary: null, compatibility: null };
   if (!chart) return view;
   const dayGz = chart.day.ganzhi;
   const day = LIBS.day.entries[dayGz];
@@ -2272,11 +2158,9 @@ function readingView(r, premium, ent, env) {
   view.pillars = {};
   for (const k of KEYS) {
     const p = chart[k];
-    const free = k === "day";
-    const open = free || premium;
-    const base = { ...PILLAR_INFO[k], status: p.status, premiumOnly: !free, locked: !open && p.status !== "unavailable" };
-    if (open && p.status === "ok") base.entry = entryView(k, p.ganzhi);
-    if (open && p.status === "uncertain") base.candidates = p.candidates.map((g) => entryView(k, g));
+    const base = { ...PILLAR_INFO[k], status: p.status };
+    if (p.status === "ok") base.entry = entryView(k, p.ganzhi);
+    if (p.status === "uncertain") base.candidates = p.candidates.map((g) => entryView(k, g));
     view.pillars[k] = base;
   }
   const e = r.owner_chart && r.compat_archetype ? compatibility_default.archetypes.find((x) => x.id === r.compat_archetype) : null;
@@ -2285,9 +2169,8 @@ function readingView(r, premium, ent, env) {
       percent: r.compat_score,
       archetypeTitle: e.title,
       tagline: e.tagline,
-      locked: !premium,
       placeholderToken: compatibility_default.placeholderToken,
-      sections: premium ? { howPetSeesYou: e.how_pet_sees_you, whereYouMayClash: e.where_you_may_clash, relationshipAdvice: e.relationship_advice } : null
+      sections: { howPetSeesYou: e.how_pet_sees_you, whereYouMayClash: e.where_you_may_clash, relationshipAdvice: e.relationship_advice }
     };
   }
   return view;
@@ -2299,43 +2182,13 @@ async function auth(req, env) {
   if (!session) return null;
   const reading = await env.store.getReading(session.reading_id);
   if (!reading) return null;
-  const ent = await env.store.getEntitlement(reading.id);
-  return { reading, ent, premium: ent?.status === "active" };
+  return { reading };
 }
 async function newSession(env, readingId, now) {
-  const token = randomBytes2(32).toString("base64url");
+  const token = randomBytes(32).toString("base64url");
   await env.store.putSession({ token_hash: sha(token), reading_id: readingId, created_at: now });
   return token;
 }
-async function applyPaymentEvent(ev, env) {
-  if (ev.type === "ignored") return "ignored";
-  if (!await env.store.claimEvent(ev.id)) return "duplicate";
-  const now = (env.now?.() ?? /* @__PURE__ */ new Date()).toISOString();
-  const pay = ev.providerSessionId && await env.store.getPaymentBySession(ev.providerSessionId) || ev.paymentRef && await env.store.getPaymentByRef(ev.paymentRef) || null;
-  if (!pay) return "unknown-payment";
-  if (ev.type === "paid") {
-    await env.store.putPayment({ ...pay, status: "paid", provider_payment_ref: ev.paymentRef ?? pay.provider_payment_ref, updated_at: now });
-    const existing = await env.store.getEntitlement(pay.reading_id);
-    if (!existing || existing.status !== "active") {
-      await env.store.putEntitlement({ reading_id: pay.reading_id, status: "active", payment_id: pay.id, recovery_hash: sha(normCode(recoveryCodeFor(pay.reading_id, env.recoverySecret))), granted_at: now, revoked_at: null });
-    }
-  } else if (ev.type === "refunded") {
-    await env.store.putPayment({ ...pay, status: "refunded", updated_at: now });
-    const ent = await env.store.getEntitlement(pay.reading_id);
-    if (ent && ent.payment_id === pay.id) await env.store.putEntitlement({ ...ent, status: "revoked", revoked_at: now });
-  } else if (pay.status === "pending") {
-    await env.store.putPayment({ ...pay, status: ev.type, updated_at: now });
-  }
-  return "applied";
-}
-var esc = (s) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-var sameOrigin = (url, origin) => {
-  try {
-    return new URL(url, origin).origin === origin;
-  } catch {
-    return false;
-  }
-};
 async function handleApi(req, env) {
   const now = env.now?.() ?? /* @__PURE__ */ new Date();
   const iso = now.toISOString();
@@ -2347,86 +2200,21 @@ async function handleApi(req, env) {
     }
   };
   const route = `${req.method} ${req.path}`;
-  if (route === "GET /api/health") return json(200, { ok: true, payments: env.payments.name, store: env.store.kind, libraryVersion: LIBRARY_VERSION, methodVersion: SELECTION_VERSION });
+  if (route === "GET /api/health") return json(200, { ok: true, store: env.store.kind, libraryVersion: LIBRARY_VERSION, methodVersion: SELECTION_VERSION });
   if (route === "POST /api/session") {
     const reading2 = { id: randomUUID(), species: "dog", pet_name: "", owner_name: "", pet_chart: null, owner_chart: null, compat_archetype: null, compat_score: null, method_version: null, library_version: null, pet_corrections: 0, owner_corrections: 0, created_at: iso, updated_at: iso };
     await env.store.putReading(reading2);
     return json(201, { token: await newSession(env, reading2.id, iso) });
   }
-  if (req.method === "POST" && (req.path === "/api/webhooks/stripe" || req.path === "/api/webhooks/mock")) {
-    const want = req.path.endsWith("stripe") ? "stripe" : "mock";
-    if (env.payments.name !== want) return err(404, "not_found", "This payment provider is not active.");
-    let ev;
-    try {
-      ev = env.payments.parseWebhook(req.rawBody, req.headers);
-    } catch {
-      return err(400, "bad_signature", "Signature check failed.");
-    }
-    if (ev.type === "paid" && ev.providerSessionId && env.payments.confirmPaid) {
-      const pay = await env.store.getPaymentBySession(ev.providerSessionId);
-      if (pay) {
-        let ok;
-        try {
-          ok = await env.payments.confirmPaid(ev.providerSessionId, { paymentId: pay.id });
-        } catch {
-          return err(502, "provider_unreachable", "Could not confirm the payment with the provider. It will be retried.");
-        }
-        if (!ok) return json(200, { received: true, result: "unconfirmed" });
-      }
-    }
-    return json(200, { received: true, result: await applyPaymentEvent(ev, env) });
-  }
-  if (req.path.startsWith("/api/mock-checkout")) {
-    if (env.payments.name !== "mock" || !env.allowMock) return err(404, "not_found", "Mock checkout is disabled.");
-    const mock = env.payments;
-    if (route === "GET /api/mock-checkout") {
-      const { session = "", success = "", cancel = "" } = req.query;
-      if (!sameOrigin(success, req.origin) || !sameOrigin(cancel, req.origin)) return err(400, "bad_request", "Bad return address.");
-      const btn = (outcome, label, cls = "") => `<form method="post" action="/api/mock-checkout/complete"><input type="hidden" name="session" value="${esc(session)}"><input type="hidden" name="success" value="${esc(success)}"><input type="hidden" name="cancel" value="${esc(cancel)}"><input type="hidden" name="outcome" value="${outcome}"><button class="${cls}">${label}</button></form>`;
-      return { status: 200, html: `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mock checkout</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#eef0f6;font:16px/1.5 system-ui,sans-serif;color:#1d1f33}main{background:#fff;border-radius:16px;padding:28px;max-width:380px;width:calc(100% - 32px);box-shadow:0 10px 40px rgba(0,0,0,.08)}h1{font-size:20px;margin:0 0 4px}.tag{display:inline-block;background:#fff3cd;color:#664d03;border-radius:6px;padding:2px 8px;font-size:12px;font-weight:700;margin-bottom:12px}.price{font-size:32px;font-weight:700;margin:12px 0}button{width:100%;padding:12px;margin-top:10px;border-radius:10px;border:1px solid #c9cce0;background:#fff;font:inherit;cursor:pointer}button.pay{background:#4b3f8f;color:#fff;border-color:#4b3f8f;font-weight:700}p{color:#55597a;font-size:14px}</style></head><body><main><span class="tag">TEST MODE \xB7 MOCK PAYMENT PAGE</span><h1>${esc(PRODUCT.name)}</h1><p>${esc(PRODUCT.description)}</p><div class="price">$${(PRODUCT.amount / 100).toFixed(2)}</div><p>No money moves here. This page stands in for Stripe Checkout so the full flow can be tested.</p>${btn("paid", "Pay (test)", "pay")}${btn("delayed", "Pay, confirm after 4 seconds")}${btn("failed", "Simulate a failed payment")}${btn("cancel", "Cancel and go back")}</main></body></html>` };
-    }
-    if (route === "POST /api/mock-checkout/complete") {
-      const f = Object.fromEntries(new URLSearchParams(req.rawBody));
-      if (!sameOrigin(f.success ?? "", req.origin) || !sameOrigin(f.cancel ?? "", req.origin)) return err(400, "bad_request", "Bad return address.");
-      const deliver = async (type) => {
-        const e = mock.event(type, f.session);
-        await handleApi({ ...req, method: "POST", path: "/api/webhooks/mock", rawBody: e.body, headers: e.headers }, env);
-      };
-      if (f.outcome === "paid") await deliver("paid");
-      else if (f.outcome === "delayed") (env.delay ?? ((fn, ms) => setTimeout(fn, ms)))(() => void deliver("paid"), 4e3);
-      else if (f.outcome === "failed") await deliver("failed");
-      else await deliver("expired");
-      const paidish = f.outcome === "paid" || f.outcome === "delayed";
-      return { status: 303, headers: { Location: paidish ? f.success : f.cancel + (f.outcome === "failed" ? "&reason=failed" : "") } };
-    }
-    if (route === "POST /api/mock-checkout/refund") {
-      const b = body();
-      const e = mock.event("refunded", String(b?.session ?? ""));
-      return handleApi({ ...req, path: "/api/webhooks/mock", rawBody: e.body, headers: e.headers }, env);
-    }
-    return err(404, "not_found", "Not found.");
-  }
-  if (route === "POST /api/restore") {
-    if (limited("restore:" + (req.ip ?? "unknown"), 8, 10 * 6e4, now.getTime())) return err(429, "slow_down", "Too many attempts. Try again in a few minutes.");
-    const code = normCode(String(body()?.code ?? ""));
-    if (code.length !== 16) return err(400, "bad_code", "That does not look like a recovery code.");
-    const ent2 = await env.store.getEntitlementByRecoveryHash(sha(code));
-    if (!ent2 || ent2.status !== "active") return err(404, "not_found", "No active purchase matches that code.");
-    return json(200, { token: await newSession(env, ent2.reading_id, iso) });
-  }
   const s = await auth(req, env);
   if (!s) return err(401, "no_session", "Start a reading first.");
-  const { reading, ent, premium } = s;
-  if (route === "GET /api/reading") return json(200, readingView(reading, premium, ent, env));
+  const { reading } = s;
+  if (route === "GET /api/reading") return json(200, readingView(reading));
   if (route === "PUT /api/reading") {
     const b = body();
     if (!b || !validChart(b.chart) || !["dog", "cat", "other"].includes(b.species)) return err(400, "bad_request", "That chart could not be read.");
     const chart = slim(b.chart);
     const changed = !sameChart(reading.pet_chart, chart);
-    if (premium && changed && reading.pet_chart) {
-      if (reading.pet_corrections >= MAX_CORRECTIONS) return err(409, "corrections_used", "This purchased reading has used its birth-detail corrections. Contact support to change it again.");
-      reading.pet_corrections += 1;
-    }
     reading.species = b.species;
     reading.pet_name = cleanName(b.petName);
     reading.pet_chart = chart;
@@ -2439,31 +2227,17 @@ async function handleApi(req, env) {
       reading.method_version = SELECTION_VERSION;
     }
     await env.store.putReading(reading);
-    return json(200, readingView(reading, premium, ent, env));
+    return json(200, readingView(reading));
   }
   if (route === "PUT /api/compatibility") {
     const b = body();
     if (!reading.pet_chart) return err(409, "no_reading", "Create the pet reading first.");
     if (!b || !validChart(b.ownerChart)) return err(400, "bad_request", "That chart could not be read.");
     const chart = slim(b.ownerChart);
-    const changed = !sameChart(reading.owner_chart, chart);
-    if (premium && changed && reading.owner_chart) {
-      if (reading.owner_corrections >= MAX_CORRECTIONS) return err(409, "corrections_used", "This purchase covers one owner and pet pairing, and its corrections are used. Contact support to change it again.");
-      reading.owner_corrections += 1;
-    }
     const a = analyze(pillarsOf(chart), pillarsOf(reading.pet_chart));
     Object.assign(reading, { owner_chart: chart, owner_name: cleanName(b.ownerName), compat_archetype: selectArchetype(a).id, compat_score: a.score, method_version: SELECTION_VERSION, library_version: LIBRARY_VERSION, updated_at: iso });
     await env.store.putReading(reading);
-    return json(200, readingView(reading, premium, ent, env));
-  }
-  if (route === "POST /api/checkout") {
-    if (premium) return err(409, "already_unlocked", "This reading is already unlocked.");
-    if (!reading.pet_chart) return err(409, "no_reading", "Create the pet reading first.");
-    const back = body()?.returnPath === "/bond/result" ? "/bond/result" : "/reading";
-    const paymentId = randomUUID();
-    const out = await env.payments.createCheckout({ readingId: reading.id, paymentId, successUrl: `${req.origin}${back}?checkout=success`, cancelUrl: `${req.origin}${back}?checkout=cancelled` });
-    await env.store.putPayment({ id: paymentId, reading_id: reading.id, provider: env.payments.name, provider_session_id: out.providerSessionId, provider_payment_ref: null, status: "pending", amount: PRODUCT.amount, currency: PRODUCT.currency, created_at: iso, updated_at: iso });
-    return json(200, { url: out.url, provider: env.payments.name });
+    return json(200, readingView(reading));
   }
   return err(404, "not_found", "Not found.");
 }
@@ -2475,7 +2249,7 @@ var MemoryStore = class {
   constructor(file) {
     this.file = file;
     this.kind = "memory";
-    this.d = { sessions: {}, readings: {}, payments: {}, events: [], entitlements: {} };
+    this.d = { sessions: {}, readings: {} };
     if (file && existsSync(file)) {
       try {
         this.d = JSON.parse(readFileSync(file, "utf8"));
@@ -2503,32 +2277,6 @@ var MemoryStore = class {
   async getReading(id) {
     const r = this.d.readings[id];
     return r ? structuredClone(r) : null;
-  }
-  async putPayment(p) {
-    this.d.payments[p.id] = { ...p };
-    this.save();
-  }
-  async getPaymentBySession(sid) {
-    return Object.values(this.d.payments).find((p) => p.provider_session_id === sid) ?? null;
-  }
-  async getPaymentByRef(ref) {
-    return Object.values(this.d.payments).find((p) => p.provider_payment_ref === ref) ?? null;
-  }
-  async claimEvent(id) {
-    if (this.d.events.includes(id)) return false;
-    this.d.events.push(id);
-    this.save();
-    return true;
-  }
-  async putEntitlement(e) {
-    this.d.entitlements[e.reading_id] = { ...e };
-    this.save();
-  }
-  async getEntitlement(id) {
-    return this.d.entitlements[id] ?? null;
-  }
-  async getEntitlementByRecoveryHash(h) {
-    return Object.values(this.d.entitlements).find((e) => e.recovery_hash === h) ?? null;
   }
 };
 var SupabaseStore = class {
@@ -2562,28 +2310,6 @@ var SupabaseStore = class {
   getReading(id) {
     return this.one("readings", "id", id);
   }
-  putPayment(p) {
-    return this.upsert("payments", p, "id");
-  }
-  getPaymentBySession(sid) {
-    return this.one("payments", "provider_session_id", sid);
-  }
-  getPaymentByRef(ref) {
-    return this.one("payments", "provider_payment_ref", ref);
-  }
-  async claimEvent(id) {
-    const res = await this.q("webhook_events", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ event_id: id }) });
-    return res.status !== 409;
-  }
-  putEntitlement(e) {
-    return this.upsert("entitlements", e, "reading_id");
-  }
-  getEntitlement(id) {
-    return this.one("entitlements", "reading_id", id);
-  }
-  getEntitlementByRecoveryHash(h) {
-    return this.one("entitlements", "recovery_hash", h);
-  }
 };
 
 // server/lib/env.ts
@@ -2593,15 +2319,8 @@ function getEnv() {
   const e = process.env;
   const production = e.VERCEL_ENV === "production" || e.HACHI_ENV === "production";
   const store = e.SUPABASE_URL && (e.SUPABASE_SECRET_KEY || e.SUPABASE_SERVICE_ROLE_KEY) ? new SupabaseStore(e.SUPABASE_URL, e.SUPABASE_SECRET_KEY || e.SUPABASE_SERVICE_ROLE_KEY) : new MemoryStore(e.HACHI_DATA_FILE || void 0);
-  let payments;
-  if (e.PAYMENT_PROVIDER === "stripe") {
-    if (!e.STRIPE_SECRET_KEY || !e.STRIPE_WEBHOOK_SECRET) throw new Error("PAYMENT_PROVIDER=stripe needs STRIPE_SECRET_KEY and STRIPE_WEBHOOK_SECRET");
-    if (e.STRIPE_SECRET_KEY.startsWith("sk_live_") && e.STRIPE_LIVE_APPROVED !== "yes") throw new Error('Live Stripe key found but STRIPE_LIVE_APPROVED is not "yes". Live payments stay off until explicitly approved.');
-    payments = new StripeProvider(e.STRIPE_SECRET_KEY, e.STRIPE_WEBHOOK_SECRET);
-  } else payments = new MockProvider(e.MOCK_WEBHOOK_SECRET || "dev-only-mock-webhook-secret");
-  if (production && !e.RECOVERY_CODE_SECRET) throw new Error("RECOVERY_CODE_SECRET is required in production");
   if (production && !(store instanceof SupabaseStore)) throw new Error("A persistent database (SUPABASE_URL, SUPABASE_SECRET_KEY) is required in production");
-  cached = { store, payments, recoverySecret: e.RECOVERY_CODE_SECRET || "dev-only-recovery-secret", allowMock: !production };
+  cached = { store };
   return cached;
 }
 
