@@ -1,0 +1,1153 @@
+{
+  "version": 1,
+  "source": "breed illustration sheet (1536x1024 RGBA)",
+  "canvas": {
+    "width": 240,
+    "height": 192,
+    "pawBaselineY": 184,
+    "anchor": "bottom-center",
+    "note": "All portraits share one canvas, original relative scale (no per-breed rescale), paws resting on y=184."
+  },
+  "breeds": [
+    {
+      "id": "akita",
+      "species": "dog",
+      "displayName": "Akita",
+      "aliases": [
+        "akita inu",
+        "japanese akita",
+        "秋田犬"
+      ],
+      "png": "breeds/dogs/akita.png",
+      "webp": "breeds/dogs/akita.webp",
+      "sheetPosition": {
+        "row": 1,
+        "col": 1
+      },
+      "sourceBox": [
+        30,
+        1,
+        255,
+        195
+      ],
+      "artSize": [
+        204,
+        174
+      ],
+      "identification": "medium"
+    },
+    {
+      "id": "golden-retriever",
+      "species": "dog",
+      "displayName": "Golden Retriever",
+      "aliases": [
+        "golden",
+        "goldie",
+        "金毛"
+      ],
+      "png": "breeds/dogs/golden-retriever.png",
+      "webp": "breeds/dogs/golden-retriever.webp",
+      "sheetPosition": {
+        "row": 1,
+        "col": 2
+      },
+      "sourceBox": [
+        257,
+        21,
+        498,
+        192
+      ],
+      "artSize": [
+        219,
+        150
+      ],
+      "identification": "high"
+    },
+    {
+      "id": "labrador-retriever",
+      "species": "dog",
+      "displayName": "Labrador Retriever",
+      "aliases": [
+        "labrador",
+        "lab",
+        "yellow lab",
+        "拉布拉多"
+      ],
+      "png": "breeds/dogs/labrador-retriever.png",
+      "webp": "breeds/dogs/labrador-retriever.webp",
+      "sheetPosition": {
+        "row": 1,
+        "col": 3
+      },
+      "sourceBox": [
+        500,
+        28,
+        699,
+        190
+      ],
+      "artSize": [
+        179,
+        142
+      ],
+      "identification": "high"
+    },
+    {
+      "id": "cavalier-king-charles-spaniel",
+      "species": "dog",
+      "displayName": "Cavalier King Charles Spaniel",
+      "aliases": [
+        "cavalier",
+        "ckcs",
+        "king charles spaniel",
+        "查理王小猎犬"
+      ],
+      "png": "breeds/dogs/cavalier-king-charles-spaniel.png",
+      "webp": "breeds/dogs/cavalier-king-charles-spaniel.webp",
+      "sheetPosition": {
+        "row": 1,
+        "col": 4
+      },
+      "sourceBox": [
+        693,
+        33,
+        929,
+        184
+      ],
+      "artSize": [
+        216,
+        131
+      ],
+      "identification": "high"
+    },
+    {
+      "id": "corgi",
+      "species": "dog",
+      "displayName": "Corgi",
+      "aliases": [
+        "pembroke welsh corgi",
+        "welsh corgi",
+        "柯基"
+      ],
+      "png": "breeds/dogs/corgi.png",
+      "webp": "breeds/dogs/corgi.webp",
+      "sheetPosition": {
+        "row": 1,
+        "col": 5
+      },
+      "sourceBox": [
+        925,
+        7,
+        1110,
+        187
+      ],
+      "artSize": [
+        165,
+        160
+      ],
+      "identification": "high"
+    },
+    {
+      "id": "shiba-inu",
+      "species": "dog",
+      "displayName": "Shiba Inu",
+      "aliases": [
+        "shiba",
+        "shibe",
+        "柴犬"
+      ],
+      "png": "breeds/dogs/shiba-inu.png",
+      "webp": "breeds/dogs/shiba-inu.webp",
+      "sheetPosition": {
+        "row": 1,
+        "col": 6
+      },
+      "sourceBox": [
+        1111,
+        13,
+        1291,
+        188
+      ],
+      "artSize": [
+        160,
+        153
+      ],
+      "identification": "high"
+    },
+    {
+      "id": "siberian-husky",
+      "species": "dog",
+      "displayName": "Siberian Husky",
+      "aliases": [
+        "husky",
+        "哈士奇"
+      ],
+      "png": "breeds/dogs/siberian-husky.png",
+      "webp": "breeds/dogs/siberian-husky.webp",
+      "sheetPosition": {
+        "row": 1,
+        "col": 7
+      },
+      "sourceBox": [
+        1286,
+        2,
+        1496,
+        189
+      ],
+      "artSize": [
+        190,
+        167
+      ],
+      "identification": "high"
+    },
+    {
+      "id": "border-collie",
+      "species": "dog",
+      "displayName": "Border Collie",
+      "aliases": [
+        "collie",
+        "边境牧羊犬",
+        "边牧"
+      ],
+      "png": "breeds/dogs/border-collie.png",
+      "webp": "breeds/dogs/border-collie.webp",
+      "sheetPosition": {
+        "row": 2,
+        "col": 1
+      },
+      "sourceBox": [
+        35,
+        201,
+        259,
+        366
+      ],
+      "artSize": [
+        204,
+        145
+      ],
+      "identification": "high"
+    },
+    {
+      "id": "australian-shepherd",
+      "species": "dog",
+      "displayName": "Australian Shepherd",
+      "aliases": [
+        "aussie",
+        "aussie shepherd",
+        "澳洲牧羊犬"
+      ],
+      "png": "breeds/dogs/australian-shepherd.png",
+      "webp": "breeds/dogs/australian-shepherd.webp",
+      "sheetPosition": {
+        "row": 2,
+        "col": 2
+      },
+      "sourceBox": [
+        257,
+        202,
+        486,
+        365
+      ],
+      "artSize": [
+        209,
+        143
+      ],
+      "identification": "high"
+    },
+    {
+      "id": "shetland-sheepdog",
+      "species": "dog",
+      "displayName": "Shetland Sheepdog",
+      "aliases": [
+        "sheltie",
+        "喜乐蒂"
+      ],
+      "png": "breeds/dogs/shetland-sheepdog.png",
+      "webp": "breeds/dogs/shetland-sheepdog.webp",
+      "sheetPosition": {
+        "row": 2,
+        "col": 3
+      },
+      "sourceBox": [
+        479,
+        195,
+        705,
+        366
+      ],
+      "artSize": [
+        205,
+        151
+      ],
+      "identification": "high"
+    },
+    {
+      "id": "samoyed",
+      "species": "dog",
+      "displayName": "Samoyed",
+      "aliases": [
+        "sammy",
+        "萨摩耶"
+      ],
+      "png": "breeds/dogs/samoyed.png",
+      "webp": "breeds/dogs/samoyed.webp",
+      "sheetPosition": {
+        "row": 2,
+        "col": 4
+      },
+      "sourceBox": [
+        696,
+        185,
+        916,
+        365
+      ],
+      "artSize": [
+        200,
+        159
+      ],
+      "identification": "medium"
+    },
+    {
+      "id": "poodle",
+      "species": "dog",
+      "displayName": "Poodle",
+      "aliases": [
+        "toy poodle",
+        "miniature poodle",
+        "teddy",
+        "泰迪",
+        "贵宾犬"
+      ],
+      "png": "breeds/dogs/poodle.png",
+      "webp": "breeds/dogs/poodle.webp",
+      "sheetPosition": {
+        "row": 2,
+        "col": 5
+      },
+      "sourceBox": [
+        906,
+        190,
+        1123,
+        364
+      ],
+      "artSize": [
+        199,
+        154
+      ],
+      "identification": "high"
+    },
+    {
+      "id": "bichon-frise",
+      "species": "dog",
+      "displayName": "Bichon Frise",
+      "aliases": [
+        "bichon",
+        "比熊"
+      ],
+      "png": "breeds/dogs/bichon-frise.png",
+      "webp": "breeds/dogs/bichon-frise.webp",
+      "sheetPosition": {
+        "row": 2,
+        "col": 6
+      },
+      "sourceBox": [
+        1110,
+        195,
+        1303,
+        364
+      ],
+      "artSize": [
+        173,
+        149
+      ],
+      "identification": "high"
+    },
+    {
+      "id": "miniature-schnauzer",
+      "species": "dog",
+      "displayName": "Miniature Schnauzer",
+      "aliases": [
+        "schnauzer",
+        "mini schnauzer",
+        "雪纳瑞"
+      ],
+      "png": "breeds/dogs/miniature-schnauzer.png",
+      "webp": "breeds/dogs/miniature-schnauzer.webp",
+      "sheetPosition": {
+        "row": 2,
+        "col": 7
+      },
+      "sourceBox": [
+        1300,
+        205,
+        1505,
+        363
+      ],
+      "artSize": [
+        184,
+        138
+      ],
+      "identification": "high"
+    },
+    {
+      "id": "french-bulldog",
+      "species": "dog",
+      "displayName": "French Bulldog",
+      "aliases": [
+        "frenchie",
+        "法斗",
+        "法国斗牛犬"
+      ],
+      "png": "breeds/dogs/french-bulldog.png",
+      "webp": "breeds/dogs/french-bulldog.webp",
+      "sheetPosition": {
+        "row": 3,
+        "col": 1
+      },
+      "sourceBox": [
+        44,
+        368,
+        250,
+        531
+      ],
+      "artSize": [
+        186,
+        143
+      ],
+      "identification": "high"
+    },
+    {
+      "id": "pug",
+      "species": "dog",
+      "displayName": "Pug",
+      "aliases": [
+        "巴哥"
+      ],
+      "png": "breeds/dogs/pug.png",
+      "webp": "breeds/dogs/pug.webp",
+      "sheetPosition": {
+        "row": 3,
+        "col": 2
+      },
+      "sourceBox": [
+        250,
+        390,
+        456,
+        534
+      ],
+      "artSize": [
+        185,
+        124
+      ],
+      "identification": "high"
+    },
+    {
+      "id": "boxer",
+      "species": "dog",
+      "displayName": "Boxer",
+      "aliases": [
+        "拳师犬"
+      ],
+      "png": "breeds/dogs/boxer.png",
+      "webp": "breeds/dogs/boxer.webp",
+      "sheetPosition": {
+        "row": 3,
+        "col": 3
+      },
+      "sourceBox": [
+        461,
+        381,
+        666,
+        534
+      ],
+      "artSize": [
+        184,
+        133
+      ],
+      "identification": "medium"
+    },
+    {
+      "id": "dalmatian",
+      "species": "dog",
+      "displayName": "Dalmatian",
+      "aliases": [
+        "dalmation",
+        "斑点狗"
+      ],
+      "png": "breeds/dogs/dalmatian.png",
+      "webp": "breeds/dogs/dalmatian.webp",
+      "sheetPosition": {
+        "row": 3,
+        "col": 4
+      },
+      "sourceBox": [
+        666,
+        381,
+        877,
+        533
+      ],
+      "artSize": [
+        190,
+        132
+      ],
+      "identification": "high"
+    },
+    {
+      "id": "rottweiler",
+      "species": "dog",
+      "displayName": "Rottweiler",
+      "aliases": [
+        "rottie",
+        "罗威纳"
+      ],
+      "png": "breeds/dogs/rottweiler.png",
+      "webp": "breeds/dogs/rottweiler.webp",
+      "sheetPosition": {
+        "row": 3,
+        "col": 5
+      },
+      "sourceBox": [
+        873,
+        373,
+        1095,
+        534
+      ],
+      "artSize": [
+        202,
+        141
+      ],
+      "identification": "high"
+    },
+    {
+      "id": "doberman",
+      "species": "dog",
+      "displayName": "Doberman",
+      "aliases": [
+        "doberman pinscher",
+        "dobermann",
+        "dobie",
+        "杜宾"
+      ],
+      "png": "breeds/dogs/doberman.png",
+      "webp": "breeds/dogs/doberman.webp",
+      "sheetPosition": {
+        "row": 3,
+        "col": 6
+      },
+      "sourceBox": [
+        1093,
+        357,
+        1289,
+        534
+      ],
+      "artSize": [
+        176,
+        157
+      ],
+      "identification": "high"
+    },
+    {
+      "id": "german-shepherd",
+      "species": "dog",
+      "displayName": "German Shepherd",
+      "aliases": [
+        "gsd",
+        "alsatian",
+        "德国牧羊犬",
+        "德牧"
+      ],
+      "png": "breeds/dogs/german-shepherd.png",
+      "webp": "breeds/dogs/german-shepherd.webp",
+      "sheetPosition": {
+        "row": 3,
+        "col": 7
+      },
+      "sourceBox": [
+        1285,
+        354,
+        1503,
+        535
+      ],
+      "artSize": [
+        198,
+        161
+      ],
+      "identification": "high"
+    },
+    {
+      "id": "beagle",
+      "species": "dog",
+      "displayName": "Beagle",
+      "aliases": [
+        "比格"
+      ],
+      "png": "breeds/dogs/beagle.png",
+      "webp": "breeds/dogs/beagle.webp",
+      "sheetPosition": {
+        "row": 4,
+        "col": 1
+      },
+      "sourceBox": [
+        18,
+        533,
+        228,
+        680
+      ],
+      "artSize": [
+        189,
+        127
+      ],
+      "identification": "high"
+    },
+    {
+      "id": "dachshund",
+      "species": "dog",
+      "displayName": "Dachshund",
+      "aliases": [
+        "doxie",
+        "sausage dog",
+        "wiener dog",
+        "腊肠犬"
+      ],
+      "png": "breeds/dogs/dachshund.png",
+      "webp": "breeds/dogs/dachshund.webp",
+      "sheetPosition": {
+        "row": 4,
+        "col": 2
+      },
+      "sourceBox": [
+        225,
+        539,
+        455,
+        677
+      ],
+      "artSize": [
+        210,
+        118
+      ],
+      "identification": "high"
+    },
+    {
+      "id": "pomeranian",
+      "species": "dog",
+      "displayName": "Pomeranian",
+      "aliases": [
+        "pom",
+        "博美"
+      ],
+      "png": "breeds/dogs/pomeranian.png",
+      "webp": "breeds/dogs/pomeranian.webp",
+      "sheetPosition": {
+        "row": 4,
+        "col": 3
+      },
+      "sourceBox": [
+        457,
+        531,
+        679,
+        681
+      ],
+      "artSize": [
+        202,
+        130
+      ],
+      "identification": "high"
+    },
+    {
+      "id": "chihuahua",
+      "species": "dog",
+      "displayName": "Chihuahua",
+      "aliases": [
+        "吉娃娃"
+      ],
+      "png": "breeds/dogs/chihuahua.png",
+      "webp": "breeds/dogs/chihuahua.webp",
+      "sheetPosition": {
+        "row": 4,
+        "col": 4
+      },
+      "sourceBox": [
+        679,
+        534,
+        878,
+        683
+      ],
+      "artSize": [
+        179,
+        129
+      ],
+      "identification": "high"
+    },
+    {
+      "id": "maltese",
+      "species": "dog",
+      "displayName": "Maltese",
+      "aliases": [
+        "马尔济斯"
+      ],
+      "png": "breeds/dogs/maltese.png",
+      "webp": "breeds/dogs/maltese.webp",
+      "sheetPosition": {
+        "row": 4,
+        "col": 5
+      },
+      "sourceBox": [
+        872,
+        534,
+        1097,
+        682
+      ],
+      "artSize": [
+        205,
+        128
+      ],
+      "identification": "medium"
+    },
+    {
+      "id": "yorkshire-terrier",
+      "species": "dog",
+      "displayName": "Yorkshire Terrier",
+      "aliases": [
+        "yorkie",
+        "约克夏"
+      ],
+      "png": "breeds/dogs/yorkshire-terrier.png",
+      "webp": "breeds/dogs/yorkshire-terrier.webp",
+      "sheetPosition": {
+        "row": 4,
+        "col": 6
+      },
+      "sourceBox": [
+        1103,
+        530,
+        1292,
+        682
+      ],
+      "artSize": [
+        169,
+        131
+      ],
+      "identification": "high"
+    },
+    {
+      "id": "cocker-spaniel",
+      "species": "dog",
+      "displayName": "Cocker Spaniel",
+      "aliases": [
+        "american cocker spaniel",
+        "english cocker spaniel",
+        "cocker",
+        "可卡"
+      ],
+      "png": "breeds/dogs/cocker-spaniel.png",
+      "webp": "breeds/dogs/cocker-spaniel.webp",
+      "sheetPosition": {
+        "row": 4,
+        "col": 7
+      },
+      "sourceBox": [
+        1293,
+        533,
+        1522,
+        682
+      ],
+      "artSize": [
+        208,
+        129
+      ],
+      "identification": "medium"
+    },
+    {
+      "id": "ragdoll",
+      "species": "cat",
+      "displayName": "Ragdoll",
+      "aliases": [
+        "布偶猫"
+      ],
+      "png": "breeds/cats/ragdoll.png",
+      "webp": "breeds/cats/ragdoll.webp",
+      "sheetPosition": {
+        "row": 5,
+        "col": 1
+      },
+      "sourceBox": [
+        17,
+        689,
+        248,
+        850
+      ],
+      "artSize": [
+        211,
+        140
+      ],
+      "identification": "high"
+    },
+    {
+      "id": "siamese",
+      "species": "cat",
+      "displayName": "Siamese",
+      "aliases": [
+        "seal point",
+        "暹罗猫"
+      ],
+      "png": "breeds/cats/siamese.png",
+      "webp": "breeds/cats/siamese.webp",
+      "sheetPosition": {
+        "row": 5,
+        "col": 2
+      },
+      "sourceBox": [
+        244,
+        689,
+        455,
+        849
+      ],
+      "artSize": [
+        191,
+        140
+      ],
+      "identification": "high"
+    },
+    {
+      "id": "gray-tabby",
+      "species": "cat",
+      "displayName": "Gray Tabby",
+      "aliases": [
+        "grey tabby",
+        "tabby",
+        "mackerel tabby",
+        "domestic shorthair",
+        "狸花猫"
+      ],
+      "png": "breeds/cats/gray-tabby.png",
+      "webp": "breeds/cats/gray-tabby.webp",
+      "sheetPosition": {
+        "row": 5,
+        "col": 3
+      },
+      "sourceBox": [
+        455,
+        687,
+        664,
+        849
+      ],
+      "artSize": [
+        188,
+        142
+      ],
+      "identification": "medium"
+    },
+    {
+      "id": "orange-tabby",
+      "species": "cat",
+      "displayName": "Orange Tabby",
+      "aliases": [
+        "ginger cat",
+        "ginger tabby",
+        "orange cat",
+        "marmalade",
+        "橘猫"
+      ],
+      "png": "breeds/cats/orange-tabby.png",
+      "webp": "breeds/cats/orange-tabby.webp",
+      "sheetPosition": {
+        "row": 5,
+        "col": 4
+      },
+      "sourceBox": [
+        666,
+        686,
+        878,
+        849
+      ],
+      "artSize": [
+        192,
+        143
+      ],
+      "identification": "high"
+    },
+    {
+      "id": "gray-white-bicolor",
+      "species": "cat",
+      "displayName": "Gray White Bicolor",
+      "aliases": [
+        "grey and white cat",
+        "gray and white cat",
+        "bicolor",
+        "蓝白"
+      ],
+      "png": "breeds/cats/gray-white-bicolor.png",
+      "webp": "breeds/cats/gray-white-bicolor.webp",
+      "sheetPosition": {
+        "row": 5,
+        "col": 5
+      },
+      "sourceBox": [
+        877,
+        692,
+        1090,
+        849
+      ],
+      "artSize": [
+        191,
+        137
+      ],
+      "identification": "medium"
+    },
+    {
+      "id": "calico",
+      "species": "cat",
+      "displayName": "Calico",
+      "aliases": [
+        "tricolor",
+        "tortie and white",
+        "三花猫"
+      ],
+      "png": "breeds/cats/calico.png",
+      "webp": "breeds/cats/calico.webp",
+      "sheetPosition": {
+        "row": 5,
+        "col": 6
+      },
+      "sourceBox": [
+        1093,
+        690,
+        1306,
+        849
+      ],
+      "artSize": [
+        193,
+        139
+      ],
+      "identification": "high"
+    },
+    {
+      "id": "tuxedo",
+      "species": "cat",
+      "displayName": "Tuxedo",
+      "aliases": [
+        "tuxedo cat",
+        "black and white cat",
+        "奶牛猫"
+      ],
+      "png": "breeds/cats/tuxedo.png",
+      "webp": "breeds/cats/tuxedo.webp",
+      "sheetPosition": {
+        "row": 5,
+        "col": 7
+      },
+      "sourceBox": [
+        1309,
+        689,
+        1520,
+        848
+      ],
+      "artSize": [
+        191,
+        139
+      ],
+      "identification": "high"
+    },
+    {
+      "id": "american-shorthair",
+      "species": "cat",
+      "displayName": "American Shorthair",
+      "aliases": [
+        "silver tabby",
+        "classic tabby",
+        "美短",
+        "美国短毛猫"
+      ],
+      "png": "breeds/cats/american-shorthair.png",
+      "webp": "breeds/cats/american-shorthair.webp",
+      "sheetPosition": {
+        "row": 6,
+        "col": 1
+      },
+      "sourceBox": [
+        11,
+        854,
+        233,
+        1015
+      ],
+      "artSize": [
+        202,
+        141
+      ],
+      "identification": "medium"
+    },
+    {
+      "id": "british-shorthair",
+      "species": "cat",
+      "displayName": "British Shorthair",
+      "aliases": [
+        "british blue",
+        "russian blue",
+        "chartreux",
+        "gray cat",
+        "grey cat",
+        "英短",
+        "蓝猫"
+      ],
+      "png": "breeds/cats/british-shorthair.png",
+      "webp": "breeds/cats/british-shorthair.webp",
+      "sheetPosition": {
+        "row": 6,
+        "col": 2
+      },
+      "sourceBox": [
+        234,
+        854,
+        460,
+        1014
+      ],
+      "artSize": [
+        206,
+        140
+      ],
+      "identification": "medium"
+    },
+    {
+      "id": "cream-longhair",
+      "species": "cat",
+      "displayName": "Cream Longhair",
+      "aliases": [
+        "cream cat",
+        "cream persian",
+        "persian",
+        "波斯猫"
+      ],
+      "png": "breeds/cats/cream-longhair.png",
+      "webp": "breeds/cats/cream-longhair.webp",
+      "sheetPosition": {
+        "row": 6,
+        "col": 3
+      },
+      "sourceBox": [
+        455,
+        856,
+        674,
+        1013
+      ],
+      "artSize": [
+        199,
+        137
+      ],
+      "identification": "low"
+    },
+    {
+      "id": "white-cat",
+      "species": "cat",
+      "displayName": "White Cat",
+      "aliases": [
+        "white longhair",
+        "turkish angora",
+        "white persian",
+        "白猫"
+      ],
+      "png": "breeds/cats/white-cat.png",
+      "webp": "breeds/cats/white-cat.webp",
+      "sheetPosition": {
+        "row": 6,
+        "col": 4
+      },
+      "sourceBox": [
+        669,
+        856,
+        890,
+        1014
+      ],
+      "artSize": [
+        200,
+        138
+      ],
+      "identification": "low"
+    },
+    {
+      "id": "maine-coon",
+      "species": "cat",
+      "displayName": "Maine Coon",
+      "aliases": [
+        "brown tabby longhair",
+        "norwegian forest cat",
+        "siberian cat",
+        "缅因猫"
+      ],
+      "png": "breeds/cats/maine-coon.png",
+      "webp": "breeds/cats/maine-coon.webp",
+      "sheetPosition": {
+        "row": 6,
+        "col": 5
+      },
+      "sourceBox": [
+        884,
+        846,
+        1115,
+        1013
+      ],
+      "artSize": [
+        211,
+        146
+      ],
+      "identification": "medium"
+    },
+    {
+      "id": "orange-white-bicolor",
+      "species": "cat",
+      "displayName": "Orange White Bicolor",
+      "aliases": [
+        "orange and white cat",
+        "ginger and white",
+        "橘白"
+      ],
+      "png": "breeds/cats/orange-white-bicolor.png",
+      "webp": "breeds/cats/orange-white-bicolor.webp",
+      "sheetPosition": {
+        "row": 6,
+        "col": 6
+      },
+      "sourceBox": [
+        1108,
+        849,
+        1313,
+        1014
+      ],
+      "artSize": [
+        185,
+        144
+      ],
+      "identification": "medium"
+    },
+    {
+      "id": "black-cat",
+      "species": "cat",
+      "displayName": "Black Cat",
+      "aliases": [
+        "bombay",
+        "black shorthair",
+        "黑猫"
+      ],
+      "png": "breeds/cats/black-cat.png",
+      "webp": "breeds/cats/black-cat.webp",
+      "sheetPosition": {
+        "row": 6,
+        "col": 7
+      },
+      "sourceBox": [
+        1313,
+        855,
+        1530,
+        1012
+      ],
+      "artSize": [
+        196,
+        137
+      ],
+      "identification": "high"
+    }
+  ],
+  "fallbacks": {
+    "dog": "shiba-inu",
+    "cat": "orange-tabby",
+    "other": null,
+    "note": "No illustration exists for species \"Other\" or for unlisted breeds; fallbacks are a proposal pending approval."
+  }
+}

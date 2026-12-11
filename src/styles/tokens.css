@@ -1,0 +1,19 @@
+/* Hachi design tokens, from the approved design system. Components use these and nothing else. */
+:root{
+  color-scheme:light;
+  --sky-900:#2b2a5e;--sky-800:#3b417f;--sky-700:#464f91;--sky-600:#535c9c;--sky-500:#676fb2;--sky-400:#7775b2;
+  --lavender-300:#b8a8d0;--lavender-200:#cdc9e5;--lavender-100:#e3d6ed;--lavender-50:#f5e6f0;
+  --blush-200:#f5d6d5;--blush-400:#efab9b;--petal-300:#f7b8c8;--ivory:#fff8ee;--moon:#feebd1;
+  --gold-200:#fde9b8;--gold-400:#e8c27a;--gold-700:#7a5416;
+  --ink:var(--sky-900);--ink-soft:#4a4878;--ink-muted:#5f5783;--title-violet:#4b3f8f;--error:#9c2743;
+  --el-wood:#3f6b38;--el-fire:#b93330;--el-earth:#8a5318;--el-metal:#544c47;--el-water:#3454b4;
+  --glass-card:rgba(240,230,246,.82);--glass-field:rgba(255,255,255,.58);--glass-edge:rgba(255,255,255,.72);
+  --glass-button:rgba(84,88,160,.72);--phone-edge:rgba(255,255,255,.45);
+  --space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:20px;--space-6:24px;--space-8:32px;--space-10:40px;
+  --radius-sm:12px;--radius-md:16px;--radius-lg:24px;--radius-xl:36px;--radius-pill:999px;
+  --shadow-card:0 12px 32px rgba(43,42,94,.18);--shadow-button:0 8px 24px rgba(43,42,94,.28);
+  --glow-gold:0 0 22px rgba(253,233,184,.65);--inner-light:inset 0 1px 0 rgba(255,255,255,.75);
+  --blur-glass:18px;--blur-field:8px;
+  --font-serif:Lora,"Noto Serif SC",Georgia,serif;--font-sans:Nunito,"Noto Sans SC",system-ui,sans-serif;--font-glyph:"Noto Serif SC","Songti SC",serif;
+  --sky-gradient:linear-gradient(180deg,var(--sky-700) 0%,var(--sky-600) 30%,var(--sky-500) 60%,var(--sky-400) 82%,#a99bc9 100%);
+}

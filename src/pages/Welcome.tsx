@@ -1,0 +1,26 @@
+import { useNavigate } from 'react-router-dom';
+import { ArrowIcon, GlassButton, Sky, Sparkle, asset } from '../components/ui';
+
+export default function Welcome() {
+  const nav = useNavigate();
+  return (
+    <Sky mountains>
+      <section className="screen welcome">
+        <div className="hero">
+          <img src={asset('scenes/hero.webp')} width={968} height={1292} fetchPriority="high" alt="Hachi, a Shiba Inu, looking up at a glowing full moon among cherry blossoms and stars, with the handwritten Hachi logo" />
+        </div>
+        <div className="welcome-copy">
+          <h1 className="display">Your pet has secrets.</h1>
+          <p className="lede">Discover your pet's personality, hidden quirks, and connection with you through Chinese astrology.</p>
+          <div className="rule" aria-hidden="true"><span /><Sparkle /><span /></div>
+        </div>
+        <div className="cta stack">
+          <GlassButton onClick={() => nav('/pet')}>Start Reading <ArrowIcon /></GlassButton>
+          <nav className="footlinks" aria-label="Footer">
+            <a className="textlink onsky" href={import.meta.env.BASE_URL + 'legal.html'}>Privacy and terms</a>
+          </nav>
+        </div>
+      </section>
+    </Sky>
+  );
+}

@@ -1,0 +1,107 @@
+{
+ "version": "1.0.0",
+ "source": {
+  "file": "compatibility.json",
+  "sha256": "5d9d3b543ba7b1c5a53c894aae876bdb064e2c83cf213e442e169e3d3b6749f4",
+  "note": "Supplied by the owner. title, tagline, selection_guidance and the three text fields are verbatim."
+ },
+ "placeholderToken": "{pet}",
+ "schema_version": 1,
+ "notes": {
+  "selection": "Archetypes are qualitative, not ranked. Match existing engine IDs explicitly; guidance is symbolic, not a scoring formula. Use actual chart interactions to select or adapt text; do not claim an interaction that was not calculated.",
+  "rendering": "Replace {pet} with escaped pet name. Advice must be filtered for species, age, health and known limitations. No birth-chart-based dietary prescriptions.",
+  "limitations": "Static fallback library; not a fully individualized chart interpretation. Exact existing engine schema and archetype IDs were not supplied. Symbolic entertainment only."
+ },
+ "archetypes": [
+  {
+   "id": "anchor_explorer",
+   "title": "The Anchor & The Explorer",
+   "tagline": "One keeps things steady. The other keeps life interesting.",
+   "selection_guidance": "Complementary elements; directional support or regulation, with different rhythms.",
+   "how_pet_sees_you": "To {pet}, you may be the person who makes unfamiliar experiences easier to approach. Your guidance gives them a starting point, while their curiosity gives you plenty of reasons to abandon your original plan.",
+   "where_you_may_clash": "You may want an activity to follow a plan while {pet} prefers to investigate along the way. What looks like a lack of cooperation may simply be a different pace.",
+   "relationship_advice": "Try a familiar game with one new challenge, such as a new hiding place for their usual treats. Give {pet} time to investigate before offering another cue."
+  },
+  {
+   "id": "partners_in_crime",
+   "title": "Partners in Crime",
+   "tagline": "Two enthusiastic participants, not necessarily two responsible ones.",
+   "selection_guidance": "同气 or mutually reinforcing expressive elements; supportive combinations.",
+   "how_pet_sees_you": "To {pet}, you may be the person most likely to join in when something interesting happens. Your enthusiasm can make ordinary activities feel like shared adventures, even when neither of you has much of a plan.",
+   "where_you_may_clash": "You may encourage each other so readily that stopping becomes harder than starting. An exciting game can become a negotiation when one of you is ready to finish and the other is not.",
+   "relationship_advice": "Build short play sessions with a clear finish cue and a quiet break afterward. Try interactive toys suited to their species, and reward settling as well as participation."
+  },
+  {
+   "id": "guardian_free_spirit",
+   "title": "The Guardian & The Free Spirit",
+   "tagline": "Care meets independence, with a little negotiation in between.",
+   "selection_guidance": "Directional 相克; owner regulates pet, especially where structure and autonomy differ.",
+   "how_pet_sees_you": "{pet} may see you as the person who sets the rules and makes difficult situations manageable. They may appreciate your help without necessarily agreeing that every decision requires your supervision.",
+   "where_you_may_clash": "Your instinct to intervene may arrive just when {pet} wants to try something independently. Repeating instructions can create unnecessary friction, especially when they need time to respond.",
+   "relationship_advice": "Offer two safe choices during play or enrichment. Reward voluntary cooperation with praise or their usual treats, and allow them to disengage when they have had enough."
+  },
+  {
+   "id": "quiet_soulmates",
+   "title": "The Quiet Soulmates",
+   "tagline": "Good company does not always require an activity.",
+   "selection_guidance": "同气, 六合 or supportive interactions with compatible quieter rhythms.",
+   "how_pet_sees_you": "To {pet}, you may be the companion who understands that being together does not require constant attention. They may enjoy sharing your space while each of you goes about your own business.",
+   "where_you_may_clash": "Because you may both be comfortable with familiar routines, it can be easy to overlook opportunities for stimulation or to miss a subtle invitation to play.",
+   "relationship_advice": "Make time for quiet companionship alongside a brief daily enrichment activity. Offer a simple food puzzle or a new safe object to investigate, without insisting that they participate."
+  },
+  {
+   "id": "teacher_troublemaker",
+   "title": "The Teacher & The Troublemaker",
+   "tagline": "Every lesson has room for an unexpected interpretation.",
+   "selection_guidance": "相克 or 六冲 with contrasting approaches to structure and initiative.",
+   "how_pet_sees_you": "{pet} may regard you as the person who introduces interesting challenges and occasionally interrupts their own experiments. Your attention can make learning rewarding, particularly when they have room to discover the answer.",
+   "where_you_may_clash": "You may value a correct response while {pet} is more interested in testing alternatives. Long or repetitive training sessions could frustrate both of you.",
+   "relationship_advice": "Keep training short and reward small successes. Try a simple target game or treat search, changing only one difficulty at a time and ending while the activity is still enjoyable."
+  },
+  {
+   "id": "dynamic_duo",
+   "title": "The Dynamic Duo",
+   "tagline": "Different strengths, surprisingly effective teamwork.",
+   "selection_guidance": "五行互补, directional 相生, 六合 or compatible complementary patterns.",
+   "how_pet_sees_you": "To {pet}, you may be a reliable teammate whose involvement makes activities easier to navigate. You bring qualities that complement their approach, so cooperation may feel more rewarding than either of you doing everything alone.",
+   "where_you_may_clash": "You may assume that because you work well together, you always want the same thing. Your preferred pace or level of involvement may differ even during activities you both enjoy.",
+   "relationship_advice": "Try cooperative enrichment, such as guiding a search for familiar treats or teaching a simple cue together. Alternate between your guidance and opportunities for {pet} to take the lead."
+  },
+  {
+   "id": "royalty_servant",
+   "title": "The Royalty & The Loyal Servant",
+   "tagline": "Someone has very clear opinions about the service.",
+   "selection_guidance": "Directional 相生 toward pet or pet regulates owner; asymmetric interaction.",
+   "how_pet_sees_you": "{pet} may see you as an unusually capable provider of interesting experiences and comfortable routines. They may become quite good at communicating what they want, particularly when you respond consistently.",
+   "where_you_may_clash": "Your willingness to accommodate them may occasionally make it difficult to distinguish a request from a routine expectation. Neither of you benefits when every demand becomes an immediate obligation.",
+   "relationship_advice": "Use predictable feeding and play routines while rewarding calm requests. Turn a portion of their usual food into a safe enrichment game rather than adding extra treats whenever they ask."
+  },
+  {
+   "id": "two_stubborn_souls",
+   "title": "The Two Stubborn Souls",
+   "tagline": "Understanding each other is easier than changing each other’s mind.",
+   "selection_guidance": "同气 with reinforced rigidity, or 相刑 and recurring friction.",
+   "how_pet_sees_you": "To {pet}, you may be a familiar and determined companion. They may recognize your consistency even when your preferred solution differs from theirs. Neither of you is particularly inclined to abandon a successful approach.",
+   "where_you_may_clash": "Small disagreements may last longer when both of you repeat the same strategy. More pressure is unlikely to help when a cue or activity has already become frustrating.",
+   "relationship_advice": "Change the setup rather than repeating a cue. Make the task easier, reward a small step, and take a break if either of you becomes frustrated. Keep choices safe and manageable."
+  },
+  {
+   "id": "protector_dreamer",
+   "title": "The Protector & The Dreamer",
+   "tagline": "One notices the possibilities. The other helps make them manageable.",
+   "selection_guidance": "Directional nourishment, complementary reflective and grounding qualities.",
+   "how_pet_sees_you": "{pet} may see you as someone who helps them navigate situations that demand more attention than they expected. Your presence can offer guidance without requiring them to engage with everything around them.",
+   "where_you_may_clash": "You may try to help before {pet} has decided whether help is needed. They may prefer to watch an unfamiliar situation rather than participate immediately.",
+   "relationship_advice": "Introduce novelty gradually through a quiet observation spot or a gentle search game. Let {pet} approach at their own pace and reward voluntary exploration rather than pushing for interaction."
+  },
+  {
+   "id": "unexpected_best_friends",
+   "title": "The Unexpected Best Friends",
+   "tagline": "Different rhythms, plenty of room for pleasant surprises.",
+   "selection_guidance": "六冲、相害、相破 or mixed supportive and conflicting interactions.",
+   "how_pet_sees_you": "To {pet}, you may be a companion whose habits are not always predictable but whose company can still be rewarding. Your differences create opportunities to discover new ways of spending time together.",
+   "where_you_may_clash": "You may misread each other’s timing, especially when one wants interaction and the other wants a break. A small mismatch in expectations need not mean anything is wrong with the relationship.",
+   "relationship_advice": "Experiment with shorter activities and watch which ones {pet} voluntarily returns to. Alternate active play with quiet time, and use familiar rewards to make transitions easier."
+  }
+ ]
+}

@@ -1,0 +1,206 @@
+{
+ "canvas": [
+  1560,
+  848
+ ],
+ "hand": {
+  "file": "hand.webp",
+  "box": [
+   638,
+   139,
+   1560,
+   773
+  ]
+ },
+ "paws": {
+  "dog-golden": {
+   "species": "dog",
+   "label": "Golden",
+   "file": "paw-dog-golden.webp",
+   "px": [
+    261,
+    201
+   ],
+   "box": [
+    208,
+    396,
+    704,
+    778
+   ]
+  },
+  "dog-cream": {
+   "species": "dog",
+   "label": "Cream / White",
+   "file": "paw-dog-cream.webp",
+   "px": [
+    244,
+    195
+   ],
+   "box": [
+    240,
+    396,
+    704,
+    766
+   ]
+  },
+  "dog-black": {
+   "species": "dog",
+   "label": "Black",
+   "file": "paw-dog-black.webp",
+   "px": [
+    247,
+    203
+   ],
+   "box": [
+    235,
+    396,
+    704,
+    782
+   ]
+  },
+  "dog-chocolate": {
+   "species": "dog",
+   "label": "Chocolate",
+   "file": "paw-dog-chocolate.webp",
+   "px": [
+    243,
+    197
+   ],
+   "box": [
+    242,
+    396,
+    704,
+    770
+   ]
+  },
+  "dog-silver": {
+   "species": "dog",
+   "label": "Silver / Grey",
+   "file": "paw-dog-silver.webp",
+   "px": [
+    239,
+    195
+   ],
+   "box": [
+    250,
+    396,
+    704,
+    766
+   ]
+  },
+  "dog-multicolored": {
+   "species": "dog",
+   "label": "Multicolored",
+   "file": "paw-dog-multicolored.webp",
+   "px": [
+    236,
+    198
+   ],
+   "box": [
+    256,
+    396,
+    704,
+    772
+   ]
+  },
+  "cat-golden-tabby": {
+   "species": "cat",
+   "label": "Golden Tabby",
+   "file": "paw-cat-golden-tabby.webp",
+   "px": [
+    249,
+    186
+   ],
+   "box": [
+    231,
+    396,
+    704,
+    749
+   ]
+  },
+  "cat-cream": {
+   "species": "cat",
+   "label": "Cream / White",
+   "file": "paw-cat-cream.webp",
+   "px": [
+    234,
+    184
+   ],
+   "box": [
+    259,
+    396,
+    704,
+    746
+   ]
+  },
+  "cat-black": {
+   "species": "cat",
+   "label": "Black",
+   "file": "paw-cat-black.webp",
+   "px": [
+    238,
+    182
+   ],
+   "box": [
+    252,
+    396,
+    704,
+    742
+   ]
+  },
+  "cat-silver": {
+   "species": "cat",
+   "label": "Silver / Grey",
+   "file": "paw-cat-silver.webp",
+   "px": [
+    243,
+    184
+   ],
+   "box": [
+    242,
+    396,
+    704,
+    746
+   ]
+  },
+  "cat-brown-tabby": {
+   "species": "cat",
+   "label": "Brown Tabby",
+   "file": "paw-cat-brown-tabby.webp",
+   "px": [
+    237,
+    185
+   ],
+   "box": [
+    254,
+    396,
+    704,
+    748
+   ]
+  },
+  "cat-calico": {
+   "species": "cat",
+   "label": "Calico",
+   "file": "paw-cat-calico.webp",
+   "px": [
+    232,
+    184
+   ],
+   "box": [
+    263,
+    396,
+    704,
+    746
+   ]
+  }
+ },
+ "mist": {
+  "file": "mist.webp",
+  "box": [
+   0,
+   500,
+   720,
+   848
+  ]
+ }
+}
