@@ -322,10 +322,13 @@ h1,h2,h3,h4,p,dl,dd{margin:0}
   background:linear-gradient(180deg,#393c8c 0%,#393c8c 3%,#414599 13%,#5556a2 26%,#5f60b0 39%,#6867b7 51%,#7a72c4 62%,#7369c1 74%,#5257a0 86%,#5c60ab 100%)}
 .hero::after{content:"";position:absolute;left:0;right:0;top:100%;height:210px;pointer-events:none;
   background:linear-gradient(180deg,#5c60ab 0%,rgba(92,96,171,.85) 25%,rgba(92,96,171,.45) 60%,rgba(92,96,171,0) 100%)}
-.hero img{position:relative;z-index:1;display:block;width:auto;height:auto;max-width:100%;max-height:min(58vh,600px);aspect-ratio:968/1292;object-fit:contain}
-@media (min-width:560px) and (min-height:620px){.hero img{height:auto}}
-.welcome-copy{position:relative;z-index:1;margin-top:var(--space-2)}
-.welcome .cta{position:relative;z-index:1}
+/* the illustration takes every pixel the copy and button do not need, so the logo sits just above the words */
+.hero{padding-inline:0}
+.hero img{position:relative;z-index:1;display:block;width:auto;height:auto;max-width:100%;max-height:calc(100vh - 320px);max-height:calc(100dvh - 320px);aspect-ratio:968/1292;object-fit:contain}
+@media (min-width:560px){.hero img{height:auto;max-height:calc(100vh - 372px);max-height:calc(100dvh - 372px)}}
+.welcome-copy{position:relative;z-index:1;margin-top:-14px;gap:var(--space-2)}
+.welcome .lede{margin:0}
+.welcome .cta{position:relative;z-index:1;margin-top:auto;padding:var(--space-4) var(--space-6) max(var(--space-5),env(safe-area-inset-bottom))}
 
 /* time picker: two scrolling columns, 24-hour */
 .field--button{width:100%;cursor:pointer;font:400 16px/24px var(--font-sans);color:var(--ink);text-align:left}
@@ -340,13 +343,6 @@ h1,h2,h3,h4,p,dl,dd{margin:0}
 .wheel-sep{font:600 28px/204px var(--font-serif);color:var(--ink)}
 .wheel-now{font:600 30px/1.2 var(--font-serif);color:var(--title-violet);font-variant-numeric:tabular-nums;margin-bottom:var(--space-3)}
 
-/* homepage: the supplied card artwork, whole and unmasked (it carries its own border and logo) */
-.welcome{padding-top:max(var(--space-4),env(safe-area-inset-top))}
-.hero,.hero-in{-webkit-mask-image:none;mask-image:none}
-.hero{display:flex;justify-content:center;padding-inline:var(--space-5)}
-.hero img{display:block;width:auto;height:auto;max-width:100%;max-height:min(56vh,560px);aspect-ratio:978/1302;object-fit:contain}
-@media (min-width:560px) and (min-height:620px){.hero img{height:auto}}
-.welcome-copy{margin-top:var(--space-4)}
 
 /* compatibility scene: layered artwork, paw picker, percentage ring */
 .bondart{position:relative;margin:-34px calc(var(--space-6) * -1) 0;aspect-ratio:1560/848;overflow:hidden;
