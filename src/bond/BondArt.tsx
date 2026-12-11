@@ -2,14 +2,15 @@ import { asset } from '../components/ui';
 import { LAYERS, PAW, pawFile, type PawId } from './paws';
 
 const pct = (v: number, of: number) => `${(v / of) * 100}%`;
-/** The compatibility scene as three stacked layers: celestial sky, pet paw from the left, human hand from the right. Names stay live text outside it. */
+/** The compatibility scene in layers: celestial sky, pet paw from the left, a bank of cloud in front of the paw's base, human hand from the right. Names stay live text outside it. */
 export function BondArt({ paw }: { paw: PawId }) {
-  const [W, H] = LAYERS.canvas, h = LAYERS.hand.box, p = PAW[paw];
+  const [W, H] = LAYERS.canvas, h = LAYERS.hand.box, m = LAYERS.mist.box, p = PAW[paw];
   const place = (b: number[]) => ({ left: pct(b[0], W), top: pct(b[1], H), width: pct(b[2] - b[0], W) });
   return (
     <div className="bondart" role="img" aria-label="A pet's paw and a human hand reaching toward each other under a golden star">
       <img className="bondart-bg" src={asset('scenes/bond/background.webp')} width={W} height={H} alt="" decoding="async" />
       <img className="bondart-layer" key={paw} style={place(p.box)} src={asset(pawFile(paw))} width={p.px[0]} height={p.px[1]} alt="" data-testid="bond-paw" data-paw={paw} decoding="async" />
+      <img className="bondart-layer" style={place(m)} src={asset(`scenes/bond/${LAYERS.mist.file}`)} width={m[2] - m[0]} height={m[3] - m[1]} alt="" decoding="async" />
       <img className="bondart-layer" style={place(h)} src={asset(`scenes/bond/${LAYERS.hand.file}`)} alt="" decoding="async" />
     </div>
   );

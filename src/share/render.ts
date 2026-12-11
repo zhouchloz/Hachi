@@ -128,11 +128,12 @@ export async function drawPersonalityCard(d: PersonalityCard): Promise<HTMLCanva
 /** The compatibility scene (sky, chosen paw, hand) composed from its layers at full resolution. */
 async function scene(paw: PawId): Promise<HTMLCanvasElement | null> {
   const [W, H] = LAYERS.canvas;
-  const [bg, pw, hd] = await Promise.all([loadImage(base() + 'assets/scenes/bond/background.webp'), loadImage(base() + 'assets/' + pawFile(paw)), loadImage(base() + 'assets/scenes/bond/' + LAYERS.hand.file)]);
+  const [bg, pw, hd, mist] = await Promise.all([loadImage(base() + 'assets/scenes/bond/background.webp'), loadImage(base() + 'assets/' + pawFile(paw)), loadImage(base() + 'assets/scenes/bond/' + LAYERS.hand.file), loadImage(base() + 'assets/scenes/bond/' + LAYERS.mist.file)]);
   if (!bg) return null;
   const [c, x] = canvasOf(W, H);
   x.drawImage(bg, 0, 0, W, H);
   if (pw) { const b = PAW[paw].box; x.drawImage(pw, b[0], b[1], b[2] - b[0], b[3] - b[1]); }
+  if (mist) x.drawImage(mist, LAYERS.mist.box[0], LAYERS.mist.box[1], LAYERS.mist.box[2] - LAYERS.mist.box[0], LAYERS.mist.box[3] - LAYERS.mist.box[1]);   // cloud in front of the paw's base
   if (hd) x.drawImage(hd, LAYERS.hand.box[0], LAYERS.hand.box[1]);
   return c;
 }

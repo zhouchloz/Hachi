@@ -12,7 +12,7 @@ export type PawSpecies = 'dog' | 'cat';
 export interface Paw { id: PawId; species: PawSpecies; label: string; file: string; box: number[]; px: number[] }
 export const PAWS: Paw[] = Object.entries(layers.paws).map(([id, p]) => ({ id: id as PawId, species: p.species as PawSpecies, label: p.label, file: p.file, box: p.box, px: p.px }));
 export const PAW: Record<PawId, Paw> = Object.fromEntries(PAWS.map((p) => [p.id, p])) as Record<PawId, Paw>;
-export const LAYERS = { canvas: layers.canvas as [number, number], hand: layers.hand as { file: string; box: number[] } };
+export const LAYERS = { canvas: layers.canvas as [number, number], hand: layers.hand as { file: string; box: number[] }, mist: layers.mist as { file: string; box: number[] } };
 /** The six paws offered for a species. "Other" pets may choose from all twelve. */
 export const pawsFor = (species: string): Paw[] => (species === 'dog' || species === 'cat' ? PAWS.filter((p) => p.species === species) : PAWS);
 
