@@ -8,7 +8,6 @@ import { TimeField } from '../components/TimeField';
 import { parseBirthTime, todayIso, validateBirthDate } from '../lib/time';
 import { useSession, type OwnerInput } from '../state/session';
 
-const SAMPLE: OwnerInput = { name: 'Alex', date: '1990-07-20', time: '09:00', location: 'San Francisco, California, United States of America', place: { label: 'San Francisco, California, United States of America', city: 'San Francisco', region: 'California', country: 'United States of America', timeZone: 'America/Los_Angeles' } };
 
 export default function Compatibility() {
   const nav = useNavigate();
@@ -48,7 +47,6 @@ export default function Compatibility() {
           <TimeField id="own-time" label="Your birth time (optional)" value={owner.time} onChange={(v) => { setErrors({ ...errors, time: null }); set('time', v); }} />
           <PlaceField id="own-loc" label="Your birth location (optional)" placeholder="e.g. Chengdu, China" text={owner.location} place={owner.place}
             onChange={(text, place) => setOwner({ ...owner, location: text, place })} />
-          <button type="button" className="textlink" onClick={() => { setErrors({}); setOwner(SAMPLE); }}>Try sample (Alex)</button>
         </div>
         {failed && <p className="note" role="alert">{failed}</p>}
         <div className="cta"><GlassButton type="submit" disabled={busy}>{busy ? 'Reading the charts...' : <>Reveal Our Bond <ArrowIcon /></>}</GlassButton></div>

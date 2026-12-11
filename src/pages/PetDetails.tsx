@@ -6,7 +6,6 @@ import { TimeField } from '../components/TimeField';
 import { parseBirthTime, todayIso, validateBirthDate } from '../lib/time';
 import { useSession, type PetInput } from '../state/session';
 
-const SAMPLE: PetInput = { name: 'Luna', species: 'Dog', date: '2022-03-15', time: '14:00', location: 'Chengdu, Sichuan, China', place: { label: 'Chengdu, Sichuan, China', city: 'Chengdu', region: 'Sichuan', country: 'China', timeZone: 'Asia/Chongqing' } };
 
 export default function PetDetails() {
   const nav = useNavigate();
@@ -48,7 +47,6 @@ export default function PetDetails() {
             hint="Leave blank if you don't know it. The Hour Pillar will be left out." />
           <PlaceField id="pet-loc" label="Birth location (optional)" hideLabel placeholder="e.g. Chengdu, China (optional)" text={pet.location} place={pet.place}
             onChange={(text, place) => setPet({ ...pet, location: text, place })} />
-          <button type="button" className="textlink" onClick={() => { setErrors({}); setPet(SAMPLE); }}>Try sample pet (Luna)</button>
         </div>
         <div className="cta"><GlassButton type="submit">Continue <ArrowIcon /></GlassButton></div>
       </form>

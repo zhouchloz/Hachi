@@ -417,7 +417,8 @@ test('accessibility scan on every screen and dialog (axe, WCAG A/AA; colour cont
   await page.goto('/'); await expect(page.getByRole('button', { name: 'Start Reading' })).toBeVisible(); await scan('welcome');
   await page.getByRole('button', { name: 'Restore Purchase' }).click(); await scan('restore dialog'); await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'Start Reading' }).click(); await scan('pet');
-  await page.getByRole('button', { name: 'Try sample pet (Luna)' }).click();
+  await page.getByLabel('Pet name').fill('Luna'); await page.getByLabel('Pet birthday').fill('2022-03-15');
+  await expect(page.getByRole('button', { name: /sample/i })).toHaveCount(0);
   await page.getByRole('button', { name: 'Continue' }).click();
   await expect(page.getByRole('img', { name: '木 Wood' })).toBeVisible(); await scan('preparing');
   await expect(page.getByRole('heading', { name: /Four Pillars/ })).toBeVisible({ timeout: 12000 });
@@ -426,7 +427,8 @@ test('accessibility scan on every screen and dialog (axe, WCAG A/AA; colour cont
   await page.getByRole('button', { name: /Unlock Full Reading/ }).first().click(); await scan('purchase dialog'); await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'Share', exact: true }).click(); await expect(page.getByTestId('share-preview')).toBeVisible({ timeout: 15000 }); await scan('share dialog'); await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'Compatibility Reading' }).click(); await scan('owner form');
-  await page.getByRole('button', { name: 'Try sample (Alex)' }).click();
+  await page.getByLabel('Your name').fill('Alex'); await page.getByLabel('Your birthday').fill('1990-07-20');
+  await expect(page.getByRole('button', { name: /sample/i })).toHaveCount(0);
   await page.getByRole('button', { name: 'Reveal Our Bond' }).click();
   await expect(page.getByTestId('bond-title')).toBeVisible(); await scan('compatibility result');
 });
