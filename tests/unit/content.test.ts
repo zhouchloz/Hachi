@@ -83,7 +83,9 @@ test('live sample Luna (2022-03-15 14:00) and Alex (1990-07-20): scores stay ins
   assert.ok(c.score >= 52 && c.score <= 97);
 });
 
-test('owner wording edits: the word "matter" no longer appears in any text shown to users, and every edit is recorded', () => {
-  for (const k of ['year', 'month', 'day', 'hour'] as const) for (const e of Object.values(libs[k].entries) as any[]) for (const f of ['text', 'interpretation', 'summary', 'archetypeTitle']) if (typeof e[f] === 'string') assert.ok(!/matter/i.test(e[f]), `${k} ${f}`);
-  assert.equal(((libs.day as any).ownerEdits ?? []).length + ((libs.hour as any).ownerEdits ?? []).length, 5);
+test('owner wording edits: "matter" appears only in the one sentence the owner chose to keep, and every edit is recorded', () => {
+  const KEPT = 'Agreeing with the proposal is a separate matter.'; // Hour 甲子, kept as written at the owner's request
+  for (const k of ['year', 'month', 'day', 'hour'] as const) for (const e of Object.values(libs[k].entries) as any[]) for (const f of ['text', 'interpretation', 'summary', 'archetypeTitle']) if (typeof e[f] === 'string') assert.ok(!/matter/i.test(e[f].replace(KEPT, '')), `${k} ${f}`);
+  assert.ok(libs.hour.entries['甲子'].text.includes(KEPT));
+  assert.equal(((libs.day as any).ownerEdits ?? []).length + ((libs.hour as any).ownerEdits ?? []).length, 4);
 });

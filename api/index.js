@@ -1662,7 +1662,7 @@ var hour_default = {
   entries: {
     \u7532\u5B50: {
       ganzhi: "\u7532\u5B50",
-      text: "\u7532 is Yang Wood, like a growing tree, while \u5B50 represents Yang Water, like winter water. Water nourishes Wood, suggesting a growing appreciation for comfort and inner renewal. With maturity, familiar company may become more rewarding than constant novelty. Its hidden strength is finding possibilities others overlook. Beneath its everyday habits, that quality may become a particularly meaningful part of its bond with you. If it could tell you something, it might say, \u201CI understand the word no. Agreeing with the proposal is another story.\u201D"
+      text: "\u7532 is Yang Wood, like a growing tree, while \u5B50 represents Yang Water, like winter water. Water nourishes Wood, suggesting a growing appreciation for comfort and inner renewal. With maturity, familiar company may become more rewarding than constant novelty. Its hidden strength is finding possibilities others overlook. Beneath its everyday habits, that quality may become a particularly meaningful part of its bond with you. If it could tell you something, it might say, \u201CI understand the word no. Agreeing with the proposal is a separate matter.\u201D"
     },
     \u4E59\u4E11: {
       ganzhi: "\u4E59\u4E11",
@@ -1902,14 +1902,6 @@ var hour_default = {
     }
   },
   ownerEdits: [
-    {
-      pillar: "\u7532\u5B50",
-      field: "text",
-      from: "Agreeing with the proposal is a separate matter.",
-      to: "Agreeing with the proposal is another story.",
-      date: "2026-12-11",
-      reason: 'owner asked to replace the word "matter" with warmer wording'
-    },
     {
       pillar: "\u4E01\u4E11",
       field: "text",

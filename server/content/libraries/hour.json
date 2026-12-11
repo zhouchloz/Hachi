@@ -10,7 +10,7 @@
  "entries": {
   "甲子": {
    "ganzhi": "甲子",
-   "text": "甲 is Yang Wood, like a growing tree, while 子 represents Yang Water, like winter water. Water nourishes Wood, suggesting a growing appreciation for comfort and inner renewal. With maturity, familiar company may become more rewarding than constant novelty. Its hidden strength is finding possibilities others overlook. Beneath its everyday habits, that quality may become a particularly meaningful part of its bond with you. If it could tell you something, it might say, “I understand the word no. Agreeing with the proposal is another story.”"
+   "text": "甲 is Yang Wood, like a growing tree, while 子 represents Yang Water, like winter water. Water nourishes Wood, suggesting a growing appreciation for comfort and inner renewal. With maturity, familiar company may become more rewarding than constant novelty. Its hidden strength is finding possibilities others overlook. Beneath its everyday habits, that quality may become a particularly meaningful part of its bond with you. If it could tell you something, it might say, “I understand the word no. Agreeing with the proposal is a separate matter.”"
   },
   "乙丑": {
    "ganzhi": "乙丑",
@@ -250,14 +250,6 @@
   }
  },
  "ownerEdits": [
-  {
-   "pillar": "甲子",
-   "field": "text",
-   "from": "Agreeing with the proposal is a separate matter.",
-   "to": "Agreeing with the proposal is another story.",
-   "date": "2026-12-11",
-   "reason": "owner asked to replace the word \"matter\" with warmer wording"
-  },
   {
    "pillar": "丁丑",
    "field": "text",
