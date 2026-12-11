@@ -326,7 +326,7 @@ h1,h2,h3,h4,p,dl,dd{margin:0}
 .hero{padding-inline:0}
 /* The welcome screen is exactly as tall as its frame (phone screen, or the phone-sized column on desktop), and the
    illustration takes whatever height the words and the button leave, so Start Reading is always on screen. */
-.view:has(.welcome){height:100%}
+.view:has(.welcome){height:100%;overflow:hidden}
 .welcome{height:100%;min-height:0;overflow:hidden}
 .hero{flex:1 1 0;min-height:0;flex-direction:column;align-items:center}   /* no overflow rule here: Safari would clip the fade below the illustration and leave a hard line */
 .hero img{position:relative;z-index:1;display:block;flex:1 1 0;min-height:0;width:auto;max-width:100%;height:auto;aspect-ratio:968/1292;object-fit:contain}
