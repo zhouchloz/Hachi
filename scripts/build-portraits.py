@@ -28,10 +28,14 @@ SHEETS = [
 # and from just under those labels to just above the second row of labels.
 ROWS = {'dogs-1': [(0, 417), (512, 884)], 'dogs-2': [(0, 367), (432, 776)], 'dogs-3': [(0, 357), (423, 782)],
         'cats-1': [(75, 426), (496, 811)], 'cats-2': [(0, 356), (419, 773)], 'cats-3': [(0, 362), (429, 785)]}
-# The Bichon Frise is paper-white on paper, and its outline is too faint in places for the edge search to hold.
-# These ellipses (sheet pixels: centre x, centre y, radius x, radius y) mark the middle of its head and of its chest and
-# paws as certainly dog; the outline itself is still found from the painting.
-HINTS = {'dogs-3': [(1578, 583, 112, 106), (1580, 715, 120, 40)]}
+# Four portraits need a hint: ellipses (sheet pixels: centre x, centre y, radius x, radius y) that are certainly animal and
+# are never peeled. The outline itself is still found from the painting.
+#  - Bichon Frise: paper-white on paper, with an outline too faint in places for the edge search to hold.
+#  - Russian Blue and British Shorthair: pale lavender-grey highlights the same colour as the cloud wash behind them.
+#  - Oriental Shorthair: the lower chest, between the neck and the paws, is the same.
+HINTS = {'dogs-3': [(1578, 583, 112, 106), (1580, 715, 120, 40)],
+         'cats-1': [(215, 262, 100, 80), (215, 355, 105, 45), (565, 278, 128, 105), (565, 375, 140, 40)],
+         'cats-2': [(895, 305, 95, 32)]}
 # Breeds painted with no white or cream anywhere on the coat.
 NO_WHITE = {'newfoundland', 'rottweiler', 'vizsla', 'rhodesian-ridgeback', 'doberman', 'belgian-malinois', 'burmese', 'bombay', 'oriental-shorthair'}
 C = 1024
@@ -72,8 +76,10 @@ def segment(sheet, names):
         # sure background: flat paper or cloud reached from the edge of the row without crossing any edge
         sure_bg = ndi.binary_propagation(seed & flat, mask=ndi.binary_opening(flat, structure=np.ones((3, 3))) & band) | (seed & band)
         markers = np.zeros((H, W), np.int32); markers[sure_bg] = 1; markers[solid & band & ~sure_bg] = 2
+        keep = np.zeros((H, W), np.uint8)
         for cx, cy, rx, ry in HINTS.get(sheet, []):
-            if y0 <= cy < y1: cv2.ellipse(markers, (cx, cy), (rx, ry), 0, 0, 360, 2, -1)
+            if y0 <= cy < y1: cv2.ellipse(markers, (cx, cy), (rx, ry), 0, 0, 360, 2, -1); cv2.ellipse(keep, (cx, cy), (rx, ry), 0, 0, 360, 1, -1)
+        keep = keep.astype(bool)
         # everything else goes to whichever side reaches it across the weaker edge: pale coats fill from the face outwards
         # before the background can cross the outline
         ws = watershed(grad, markers, mask=band)
@@ -108,6 +114,7 @@ def segment(sheet, names):
             # thin flakes of pale paper or wash that still hang off the outline
             m &= ~((is_paper | cloudish) & (lum > 690) & ~ndi.binary_dilation(ndi.binary_opening(m, structure=np.ones((7, 7))), iterations=3))
             m = ndi.binary_opening(m, structure=np.ones((3, 3))); lb2, n2 = ndi.label(m); m = small_holes(lb2 == 1 + int(np.argmax(ndi.sum(core, lb2, range(1, n2 + 1)))))
+            m |= keep & cell   # hinted areas are never peeled
             sl = ndi.find_objects(m.astype(int))[0]
             clipped = bool(m[:, min(cuts[k] + 1, W - 1)].any() and k > 0 or m[:, max(cuts[k + 1] - 2, 0)].any() and k < 4 or m[y0 + 1].any())
             out.append((r * 5 + k, im, m, sl, clipped))

@@ -321,10 +321,10 @@
    "id": "british-shorthair",
    "sheet": "cats-1.png",
    "sourcePx": [
-    309,
+    310,
     290
    ],
-   "enlargedTimes": 3.11
+   "enlargedTimes": 3.1
   },
   {
    "species": "cat",
@@ -609,7 +609,12 @@
  ],
  "knownFlaws": {
   "saluki": "a little lavender wash shows between the hanging ear strands",
-  "russian-blue": "a small notch in the fur between the ears",
   "british-shorthair": "a small pale flake on the left edge"
- }
+ },
+ "hinted": [
+  "bichon-frise",
+  "russian-blue",
+  "british-shorthair",
+  "oriental-shorthair"
+ ]
 }
