@@ -2201,7 +2201,15 @@ async function handleApi(req, env) {
     }
   };
   const route = `${req.method} ${req.path}`;
-  if (route === "GET /api/health") return json(200, { ok: true, store: env.store.kind, libraryVersion: LIBRARY_VERSION, methodVersion: SELECTION_VERSION });
+  if (route === "GET /api/health") {
+    let database = true;
+    try {
+      await env.store.getSession("health-check");
+    } catch {
+      database = false;
+    }
+    return json(database ? 200 : 503, { ok: database, store: env.store.kind, database, libraryVersion: LIBRARY_VERSION, methodVersion: SELECTION_VERSION });
+  }
   if (route === "POST /api/session") {
     const reading2 = { id: randomUUID(), species: "dog", pet_name: "", owner_name: "", pet_chart: null, owner_chart: null, compat_archetype: null, compat_score: null, method_version: null, library_version: null, pet_corrections: 0, owner_corrections: 0, created_at: iso, updated_at: iso };
     await env.store.putReading(reading2);
@@ -2281,10 +2289,16 @@ var MemoryStore = class {
   }
 };
 var SupabaseStore = class {
+  // Only the project's origin is used, so a value pasted with a trailing slash or a /rest/v1 path still works.
   constructor(url, key) {
-    this.url = url;
     this.key = key;
     this.kind = "supabase";
+    const u = url.trim();
+    try {
+      this.url = new URL(/^https?:\/\//i.test(u) ? u : `https://${u}`).origin;
+    } catch {
+      this.url = u.replace(/\/+$/, "");
+    }
   }
   // New secret keys (sb_secret_...) go in the apikey header alone; legacy service_role JWTs are also sent as a bearer token.
   async q(path, init = {}) {

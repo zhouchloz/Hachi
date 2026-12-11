@@ -41,7 +41,12 @@ export class MemoryStore implements Store {
 /** Supabase over PostgREST. Not exercised by the automated tests. Only the readings and reading_sessions tables are used. */
 export class SupabaseStore implements Store {
   readonly kind = 'supabase' as const;
-  constructor(private url: string, private key: string) {}
+  private url: string;
+  // Only the project's origin is used, so a value pasted with a trailing slash or a /rest/v1 path still works.
+  constructor(url: string, private key: string) {
+    const u = url.trim();
+    try { this.url = new URL(/^https?:\/\//i.test(u) ? u : `https://${u}`).origin; } catch { this.url = u.replace(/\/+$/, ''); }
+  }
   // New secret keys (sb_secret_...) go in the apikey header alone; legacy service_role JWTs are also sent as a bearer token.
   private async q(path: string, init: RequestInit = {}) {
     const res = await fetch(`${this.url}/rest/v1/${path}`, { ...init, headers: { apikey: this.key, ...(this.key.startsWith('eyJ') ? { Authorization: `Bearer ${this.key}` } : {}), 'Content-Type': 'application/json', ...(init.headers ?? {}) } });

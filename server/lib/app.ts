@@ -112,7 +112,12 @@ export async function handleApi(req: ApiRequest, env: Env): Promise<ApiResponse>
   const body = () => { try { return req.rawBody ? JSON.parse(req.rawBody) : {}; } catch { return null; } };
   const route = `${req.method} ${req.path}`;
 
-  if (route === 'GET /api/health') return json(200, { ok: true, store: env.store.kind, libraryVersion: LIBRARY_VERSION, methodVersion: METHOD_VERSION });
+  if (route === 'GET /api/health') {
+    // A real round trip to the database, so a wrong address or key shows up here and not only when someone asks for a reading.
+    let database = true;
+    try { await env.store.getSession('health-check'); } catch { database = false; }
+    return json(database ? 200 : 503, { ok: database, store: env.store.kind, database, libraryVersion: LIBRARY_VERSION, methodVersion: METHOD_VERSION });
+  }
 
   if (route === 'POST /api/session') {
     const reading: ReadingRow = { id: randomUUID(), species: 'dog', pet_name: '', owner_name: '', pet_chart: null, owner_chart: null, compat_archetype: null, compat_score: null, method_version: null, library_version: null, pet_corrections: 0, owner_corrections: 0, created_at: iso, updated_at: iso };
