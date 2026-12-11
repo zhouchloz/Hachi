@@ -364,7 +364,7 @@ h1,h2,h3,h4,p,dl,dd{margin:0}
 
 /* reading page: the portrait rests its paws on the top edge of a glass card */
 .peek{position:relative;display:flex;flex-direction:column;align-items:center}
-.peek .portrait{position:relative;z-index:2;width:min(64%,240px);height:auto;aspect-ratio:240/192;margin:0 0 -22px;object-fit:contain;filter:none;pointer-events:none}
+.peek .portrait{position:relative;z-index:2;width:min(62%,232px);height:auto;aspect-ratio:1;margin:0 0 -22px;object-fit:contain;filter:none;pointer-events:none}
 .peek-card{position:relative;z-index:1;width:100%;text-align:center;padding:34px var(--space-5) var(--space-5);border-radius:var(--radius-lg);
   background:var(--glass-card);-webkit-backdrop-filter:blur(var(--blur-glass));backdrop-filter:blur(var(--blur-glass));border:1px solid rgba(253,233,184,.7);box-shadow:var(--shadow-card,0 10px 30px rgba(43,42,94,.18)),inset 0 1px 0 rgba(255,255,255,.6)}
 .peek-card::before{content:"";position:absolute;left:50%;top:-3px;width:min(44%,170px);height:14px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse at 50% 50%,rgba(43,42,94,.26),rgba(43,42,94,0) 70%);pointer-events:none}

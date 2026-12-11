@@ -22,7 +22,9 @@ test('day entries: fields recompose to the source text exactly, apart from the o
   const edits: { field: string; from: string; to: string }[] = (libs.day as any).ownerEdits ?? [];
   for (const e of Object.values(libs.day.entries)) {
     const original = edits.reduce((t, x) => t.replace(x.to, x.from), e.interpretation); // undo the owner's edits to compare with the supplied document
-    assert.equal(`Summary: ${e.summary} ${original} Cat personality match: ${e.catMatch}. Dog personality match: ${e.dogMatch}. Mischief: ${e.mischief}/5. Attachment: ${e.attachment}/5.`, e.sourceText);
+    // the breed matches now follow the owner's 30-breed tables (tests below); the source record keeps the document's own
+    const [, cat0, dog0] = /Cat personality match: (.+?)\. Dog personality match: (.+?)\. Mischief/.exec(e.sourceText)!;
+    assert.equal(`Summary: ${e.summary} ${original} Cat personality match: ${cat0}. Dog personality match: ${dog0}. Mischief: ${e.mischief}/5. Attachment: ${e.attachment}/5.`, e.sourceText);
     assert.ok(e.mischief >= 1 && e.mischief <= 5 && e.attachment >= 1 && e.attachment <= 5);
   }
 });
@@ -57,12 +59,13 @@ test('summary card comes from the Day Pillar Summary field', () => {
 });
 
 test('breed aliases normalise', () => {
-  assert.equal(normalizeBreed('Standard Poodle'), 'poodle'); assert.equal(normalizeBreed('Japanese Akita'), 'akita'); assert.equal(normalizeBreed('Doberman Pinscher'), 'doberman');
-  assert.equal(normalizeBreed('Savannah cat'), normalizeBreed('Savannah Cat')); assert.equal(portraitFor('dog', 'Standard Poodle').assetId, 'poodle'); assert.equal(portraitFor('dog', 'Akita').assetId, 'akita');
+  assert.equal(normalizeBreed('Standard Poodle'), 'standard poodle'); assert.equal(normalizeBreed('Japanese Akita'), 'akita'); assert.equal(normalizeBreed('Doberman Pinscher'), 'doberman');
+  assert.equal(normalizeBreed('Savannah cat'), normalizeBreed('Savannah Cat')); assert.equal(portraitFor('dog', 'Standard Poodle').assetId, 'standard-poodle'); assert.equal(portraitFor('dog', 'Poodle').assetId, 'poodle'); assert.equal(portraitFor('cat', 'Savannah cat').assetId, 'savannah'); assert.equal(portraitFor('dog', 'Doberman Pinscher').assetId, 'doberman'); assert.equal(portraitFor('dog', 'Akita').assetId, 'akita');
 });
-test('every Day Pillar match label is known to the mapping; missing art resolves to null, never to another breed', () => {
-  for (const e of Object.values(libs.day.entries)) { const d = portraitFor('dog', e.dogMatch), c = portraitFor('cat', e.catMatch); assert.ok(d.known, e.dogMatch); assert.ok(c.known, e.catMatch); }
-  assert.equal(portraitFor('dog', 'Whippet').assetId, null); assert.equal(portraitFor('cat', 'Russian Blue').assetId, null); assert.equal(portraitFor('dog', 'Xoloitzcuintli').known, false);
+test('every Day Pillar match label has its own portrait; an unknown label resolves to nothing, never to another breed', () => {
+  for (const e of Object.values(libs.day.entries)) { const d = portraitFor('dog', e.dogMatch), c = portraitFor('cat', e.catMatch); assert.ok(d.assetId, e.dogMatch); assert.ok(c.assetId, e.catMatch); }
+  assert.equal(portraitFor('dog', 'Whippet').assetId, 'whippet'); assert.equal(portraitFor('cat', 'Russian Blue').assetId, 'russian-blue'); assert.equal(portraitFor('dog', 'Xoloitzcuintli').known, false); assert.equal(portraitFor('dog', 'Corgi').assetId, null);
+  assert.equal(Object.keys(DOG_ASSETS).length, 30); assert.equal(Object.keys(CAT_ASSETS).length, 30);
   for (const [k, v] of [...Object.entries(DOG_ASSETS), ...Object.entries(CAT_ASSETS)]) if (v) assert.equal(v, k.replace(/ /g, '-'));
 });
 
@@ -88,4 +91,14 @@ test('owner wording edits: "matter" appears only in the one sentence the owner c
   for (const k of ['year', 'month', 'day', 'hour'] as const) for (const e of Object.values(libs[k].entries) as any[]) for (const f of ['text', 'interpretation', 'summary', 'archetypeTitle']) if (typeof e[f] === 'string') assert.ok(!/matter/i.test(e[f].replace(KEPT, '')), `${k} ${f}`);
   assert.ok(libs.hour.entries['甲子'].text.includes(KEPT));
   assert.equal(((libs.day as any).ownerEdits ?? []).length + ((libs.hour as any).ownerEdits ?? []).length, 4);
+});
+
+test('breed table: 30 dog and 30 cat breeds, each matched to exactly two Day Pillars, as in the owner\'s tables', () => {
+  const table = JSON.parse(readFileSync(new URL('fixtures/breed-table.json', here), 'utf8')) as Record<'dog' | 'cat', Record<string, string>>;
+  for (const [sp, field] of [['dog', 'dogMatch'], ['cat', 'catMatch']] as const) {
+    const count: Record<string, number> = {};
+    for (const [g, e] of Object.entries(libs.day.entries) as [string, any][]) { assert.equal(e[field], table[sp][g], `${sp} ${g}`); count[e[field]] = (count[e[field]] ?? 0) + 1; assert.ok(portraitFor(sp, e[field]).assetId, e[field]); }
+    assert.equal(Object.keys(count).length, 30); for (const [b, n] of Object.entries(count)) assert.equal(n, 2, b);
+  }
+  assert.equal(libs.day.entries['癸卯'].dogMatch, 'Bichon Frise'); assert.equal(libs.day.entries['癸巳'].dogMatch, 'Standard Poodle'); assert.equal(libs.day.entries['己巳'].dogMatch, 'Poodle');
 });

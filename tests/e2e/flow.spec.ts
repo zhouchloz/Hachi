@@ -150,14 +150,19 @@ test('no birth time: 12:00 noon is used for the Hour Pillar, and the page says s
   await expect(page.getByText("Leave blank if you don't know it. 12:00 noon will be used.")).toBeVisible();
 });
 
-test('cat, dog and Other portraits; a breed without art shows no substitute', async ({ page }) => {
+test('cat, dog and Other portraits: square, sharp, paws on the card; Other has none', async ({ page }) => {
   await fillPet(page, { name: 'Miso', species: 'Cat', date: '2022-03-15', time: '14:00' }); await toReading(page);
   await expect(page.locator('img.portrait')).toHaveAttribute('src', /cats\/ragdoll\.webp$/);
   await page.getByRole('button', { name: 'Back to pet details' }).click();
-  await page.getByLabel('Pet birthday').fill('1949-10-01'); await toReading(page);            // 甲子 day → Russian Blue, no confirmed art
+  await page.getByLabel('Pet birthday').fill('1949-10-01'); await toReading(page);            // 甲子 day: Russian Blue
   await expect(pillars(page).nth(2)).toHaveAccessibleName('Day Pillar, 甲子');
-  await expect(page.locator('img.portrait')).toHaveCount(0);
-  await expect(page.getByTestId('portrait-missing')).toContainText('Russian Blue');
+  await expect(page.locator('img.portrait')).toHaveAttribute('src', /cats\/russian-blue\.webp$/);
+  const shape = await page.locator('img.portrait').evaluate(async (el: HTMLImageElement) => { await el.decode(); const r = el.getBoundingClientRect(), card = document.querySelector('.peek-card')!.getBoundingClientRect(); const cs = getComputedStyle(el);
+    return { nw: el.naturalWidth, nh: el.naturalHeight, w: r.width, h: r.height, overlap: r.bottom - card.top, filter: cs.filter, rendering: cs.imageRendering }; });
+  expect([shape.nw, shape.nh]).toEqual([1024, 1024]); expect(Math.abs(shape.w - shape.h)).toBeLessThan(1);   // square, not stretched
+  expect(shape.nw / shape.w).toBeGreaterThan(3);                                                              // enough pixels for a 3x display
+  expect(shape.overlap).toBeGreaterThan(12); expect(shape.filter).toBe('none');                               // paws rest over the card edge; no blur
+  await expect(page.getByTestId('portrait-missing')).toHaveCount(0);
   await page.getByRole('button', { name: 'Back to pet details' }).click();
   await page.getByRole('button', { name: 'Dog', exact: true }).click(); await toReading(page);
   await expect(page.locator('img.portrait')).toHaveAttribute('src', /dogs\/shiba-inu\.webp$/);

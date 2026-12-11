@@ -33,7 +33,7 @@ export default function Reading() {
         <header className="topbar"><BackButton onClick={() => nav('/pet')} label="Back to pet details" /><ShareButton onClick={() => setSharing(true)} /></header>
         <div className={'peek' + (portrait?.path ? '' : ' peek--none')}>
           {portrait?.path && (
-            <img className="portrait" key={portrait.path} src={import.meta.env.BASE_URL + portrait.path} width={240} height={192} decoding="async"
+            <img className="portrait" key={portrait.path} src={import.meta.env.BASE_URL + portrait.path} width={240} height={240} decoding="async"
               alt={`${summary.personalityMatch} watercolor portrait, a personality archetype illustration`} />
           )}
           <div className="peek-card">

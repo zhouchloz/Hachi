@@ -104,14 +104,15 @@ export async function drawPersonalityCard(d: PersonalityCard): Promise<HTMLCanva
   await fontsReady();
   const [w, h] = SIZES.feed; const [c, ctx] = canvasOf(w, h);
   await sky(ctx, w, h, 11);
-  const pad = 84, brandH = 200, portraitH = 400, pillarsH = 250;
+  const pad = 84, brandH = 200, portraitH = 440, pillarsH = 250;
   const img = d.portraitPath ? await loadImage(base() + d.portraitPath) : null;
   let y = 100;
-  if (img) y += portraitH * (184 / 192) - 26; else y += 110;
+  if (img) y += portraitH - 44; else y += 110;   // the paws sit on the image's bottom edge and overlap the card
   const cardH = h - y - brandH - 50;
   glass(ctx, pad, y, w - pad * 2, cardH);
   // the portrait rests on the card's top edge, with a soft contact shadow under the paws
-  if (img) { const pw = (portraitH / 192) * 240; ctx.save(); ctx.fillStyle = 'rgba(43,42,94,.2)'; ctx.filter = 'blur(9px)'; ctx.beginPath(); ctx.ellipse(w / 2, y + 4, 130, 10, 0, 0, 7); ctx.fill(); ctx.restore(); ctx.drawImage(img, (w - pw) / 2, 100, pw, portraitH); }
+  if (img) { const pw = portraitH; ctx.save();   // portraits are square
+     ctx.fillStyle = 'rgba(43,42,94,.2)'; ctx.filter = 'blur(9px)'; ctx.beginPath(); ctx.ellipse(w / 2, y + 4, 130, 10, 0, 0, 7); ctx.fill(); ctx.restore(); ctx.drawImage(img, (w - pw) / 2, 100, pw, portraitH); }
   const inner = w - pad * 2 - 100;
   let ty = y + (img ? 62 : 50);
   if (d.petName) ty = block(ctx, d.petName, w / 2, ty, inner, { font: (px) => `600 ${px}px ${SERIF}`, size: 76, min: 36, lh: 1.15, color: C.ink, maxLines: 1 }) + 8;
@@ -228,7 +229,7 @@ export async function drawFullReading(view: ReadingView, petName: string, ownerN
   const s = view.summary!;
   // ---- cover: the portrait resting on the first card
   const img = s.portrait?.path ? await loadImage(base() + s.portrait.path) : null;
-  const pw = 520, ph = img ? Math.round((pw / img.width) * img.height) : 0, overlap = 46;
+  const pw = 500, ph = img ? Math.round((pw / img.width) * img.height) : 0, overlap = 46;
   const cover: Item[] = [{ t: 'gap', px: img ? 30 : 0 }, { t: 'h', text: petName, size: 76, color: C.ink, center: true }, { t: 'h', text: s.archetypeTitle, size: 50, center: true }, { t: 'gap', px: 18 },
     { t: 'p', text: 'Four Pillars  八字命盘', size: 26, color: C.inkSoft, center: true }, { t: 'pillars', chart: view.chart! }];
   const cv = cardBlock(cover, img ? ph - overlap : 0);

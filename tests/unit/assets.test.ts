@@ -22,13 +22,21 @@ test('every dog portrait on disk is in the manifest', () => {
   const mapped = new Set(Object.values(DOG_ASSETS).filter(Boolean));
   for (const f of files('dogs')) expect(mapped.has(f), f).toBe(true);
 });
-test('cat portraits on disk: 4 mapped, 10 held back until their breeds are confirmed', () => {
+test('every cat portrait on disk is in the manifest; 30 dogs and 30 cats, nothing left over', () => {
   const mapped = new Set(Object.values(CAT_ASSETS).filter(Boolean));
-  const onDisk = files('cats');
-  expect(onDisk.filter((f) => mapped.has(f)).sort()).toEqual(['british-shorthair', 'maine-coon', 'ragdoll', 'siamese']);
-  expect(onDisk.length).toBe(14);
+  for (const f of files('cats')) expect(mapped.has(f), f).toBe(true);
+  expect(files('dogs').length).toBe(30); expect(files('cats').length).toBe(30);
 });
-test('all 120 Day Pillar matches resolve to an existing file or to nothing', () => {
+test('every portrait is a 1024 x 1024 lossless WebP with transparency', () => {
+  for (const species of ['dogs', 'cats']) for (const f of files(species)) {
+    const b = readFileSync(new URL(`assets/breeds/${species}/${f}.webp`, root));
+    expect(b.toString('ascii', 12, 16), f).toBe('VP8L');           // lossless WebP: 14-bit width and height, then the alpha flag
+    expect(b[20], f).toBe(0x2f);
+    const bits = b.readUInt32LE(21);
+    expect([1 + (bits & 0x3fff), 1 + ((bits >> 14) & 0x3fff)], f).toEqual([1024, 1024]); expect((bits >> 28) & 1, f).toBe(1);
+  }
+});
+test('all 120 Day Pillar matches resolve to an existing file', () => {
   let withArt = 0;
   for (const e of Object.values(day.entries) as any[]) {
     for (const [species, label] of [['dog', e.dogMatch], ['cat', e.catMatch]] as const) {
@@ -37,7 +45,7 @@ test('all 120 Day Pillar matches resolve to an existing file or to nothing', () 
       if (p.path) { withArt++; expect(existsSync(new URL(p.path, root)), p.path).toBe(true); }
     }
   }
-  expect(withArt).toBe(38 + 24);
+  expect(withArt).toBe(120);
 });
 test('scene and element art used by the screens exists', () => {
   for (const f of ['scenes/hero.webp', 'scenes/sleeping.webp', 'scenes/bond/background.webp', 'scenes/bond/hand.webp', 'scenes/bond/paw-dog-golden.webp', 'scenes/bond/paw-cat-calico.webp', 'scenes/mountains.png', 'scenes/wordmark.svg',

@@ -20,22 +20,18 @@ const DEFAULT: Record<string, PawId> = { dog: 'dog-golden', cat: 'cat-cream', ot
 /** Every dog breed named by the Day Pillar library (and the other portraits in the project) -> default paw. */
 export const DOG_BREED_PAW: Record<string, PawId> = {
   'afghan hound': 'dog-cream', akita: 'dog-golden', 'australian shepherd': 'dog-multicolored', 'basset hound': 'dog-multicolored', 'belgian malinois': 'dog-chocolate',
-  'belgian tervuren': 'dog-chocolate', 'bernese mountain dog': 'dog-multicolored', 'border collie': 'dog-black', 'cavalier king charles spaniel': 'dog-golden',
+  'belgian tervuren': 'dog-chocolate', 'bernese mountain dog': 'dog-multicolored', 'bichon frise': 'dog-cream', 'border collie': 'dog-black', 'cavalier king charles spaniel': 'dog-golden',
   'cocker spaniel': 'dog-golden', 'doberman pinscher': 'dog-black', doberman: 'dog-black', 'german shepherd': 'dog-chocolate', 'golden retriever': 'dog-golden',
-  'great pyrenees': 'dog-cream', 'italian greyhound': 'dog-silver', 'labrador retriever': 'dog-golden', newfoundland: 'dog-black', poodle: 'dog-cream', 'standard poodle': 'dog-cream',
+  'great pyrenees': 'dog-cream', 'italian greyhound': 'dog-silver', 'labrador retriever': 'dog-golden', newfoundland: 'dog-chocolate', poodle: 'dog-cream', 'standard poodle': 'dog-silver',
   'rhodesian ridgeback': 'dog-chocolate', rottweiler: 'dog-black', 'saint bernard': 'dog-multicolored', saluki: 'dog-cream', samoyed: 'dog-cream', 'shetland sheepdog': 'dog-multicolored',
   'shiba inu': 'dog-golden', 'siberian husky': 'dog-silver', vizsla: 'dog-chocolate', whippet: 'dog-silver',
-  // portraits in the project that no Day Pillar entry names today
-  beagle: 'dog-multicolored', 'bichon frise': 'dog-cream', boxer: 'dog-chocolate', chihuahua: 'dog-golden', corgi: 'dog-golden', dachshund: 'dog-chocolate', dalmatian: 'dog-multicolored',
-  'french bulldog': 'dog-cream', maltese: 'dog-cream', 'miniature schnauzer': 'dog-silver', pomeranian: 'dog-golden', pug: 'dog-cream', 'yorkshire terrier': 'dog-chocolate',
 };
 export const CAT_BREED_PAW: Record<string, PawId> = {
-  abyssinian: 'cat-golden-tabby', bengal: 'cat-brown-tabby', birman: 'cat-cream', 'british shorthair': 'cat-silver', 'maine coon': 'cat-brown-tabby', 'norwegian forest cat': 'cat-brown-tabby',
-  'oriental shorthair': 'cat-black', persian: 'cat-cream', ragdoll: 'cat-cream', 'russian blue': 'cat-silver', 'savannah cat': 'cat-golden-tabby', savannah: 'cat-golden-tabby',
-  'scottish fold': 'cat-silver', siamese: 'cat-cream', siberian: 'cat-brown-tabby', 'turkish angora': 'cat-cream',
-  // coat-type portraits in the project
-  'american shorthair': 'cat-silver', 'black cat': 'cat-black', calico: 'cat-calico', 'cream longhair': 'cat-cream', 'gray tabby': 'cat-silver', 'gray white bicolor': 'cat-silver',
-  'orange tabby': 'cat-golden-tabby', 'orange white bicolor': 'cat-golden-tabby', tuxedo: 'cat-black', 'white cat': 'cat-cream',
+  abyssinian: 'cat-golden-tabby', 'american shorthair': 'cat-silver', balinese: 'cat-cream', bengal: 'cat-golden-tabby', birman: 'cat-cream', bombay: 'cat-black',
+  'british shorthair': 'cat-silver', burmese: 'cat-brown-tabby', chartreux: 'cat-silver', 'cornish rex': 'cat-cream', 'egyptian mau': 'cat-silver', himalayan: 'cat-cream',
+  'japanese bobtail': 'cat-calico', 'kurilian bobtail': 'cat-brown-tabby', 'maine coon': 'cat-brown-tabby', nebelung: 'cat-silver', 'norwegian forest cat': 'cat-brown-tabby', ocicat: 'cat-golden-tabby',
+  'oriental shorthair': 'cat-black', persian: 'cat-cream', ragamuffin: 'cat-cream', ragdoll: 'cat-cream', 'russian blue': 'cat-silver', 'savannah cat': 'cat-golden-tabby', savannah: 'cat-golden-tabby',
+  'scottish fold': 'cat-silver', siamese: 'cat-cream', siberian: 'cat-brown-tabby', somali: 'cat-golden-tabby', tonkinese: 'cat-cream', 'turkish angora': 'cat-cream',
 };
 export function pawFor(species: string, breedMatch: string | null | undefined): PawId {
   const key = (breedMatch ?? '').trim().toLowerCase();

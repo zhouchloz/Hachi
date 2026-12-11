@@ -1,0 +1,615 @@
+{
+ "method": "LapSRN x4 super-resolution, then Lanczos to fit",
+ "canvas": [
+  1024,
+  1024
+ ],
+ "format": "lossless WebP",
+ "portraits": [
+  {
+   "species": "dog",
+   "id": "shiba-inu",
+   "sheet": "dogs-1.png",
+   "sourcePx": [
+    270,
+    315
+   ],
+   "enlargedTimes": 3.08
+  },
+  {
+   "species": "dog",
+   "id": "basset-hound",
+   "sheet": "dogs-1.png",
+   "sourcePx": [
+    273,
+    320
+   ],
+   "enlargedTimes": 3.04
+  },
+  {
+   "species": "dog",
+   "id": "golden-retriever",
+   "sheet": "dogs-1.png",
+   "sourcePx": [
+    299,
+    346
+   ],
+   "enlargedTimes": 2.81
+  },
+  {
+   "species": "dog",
+   "id": "cavalier-king-charles-spaniel",
+   "sheet": "dogs-1.png",
+   "sourcePx": [
+    297,
+    288
+   ],
+   "enlargedTimes": 3.24
+  },
+  {
+   "species": "dog",
+   "id": "bernese-mountain-dog",
+   "sheet": "dogs-1.png",
+   "sourcePx": [
+    312,
+    330
+   ],
+   "enlargedTimes": 2.94
+  },
+  {
+   "species": "dog",
+   "id": "poodle",
+   "sheet": "dogs-1.png",
+   "sourcePx": [
+    312,
+    341
+   ],
+   "enlargedTimes": 2.85
+  },
+  {
+   "species": "dog",
+   "id": "german-shepherd",
+   "sheet": "dogs-1.png",
+   "sourcePx": [
+    283,
+    362
+   ],
+   "enlargedTimes": 2.68
+  },
+  {
+   "species": "dog",
+   "id": "whippet",
+   "sheet": "dogs-1.png",
+   "sourcePx": [
+    259,
+    332
+   ],
+   "enlargedTimes": 2.93
+  },
+  {
+   "species": "dog",
+   "id": "border-collie",
+   "sheet": "dogs-1.png",
+   "sourcePx": [
+    300,
+    331
+   ],
+   "enlargedTimes": 2.93
+  },
+  {
+   "species": "dog",
+   "id": "italian-greyhound",
+   "sheet": "dogs-1.png",
+   "sourcePx": [
+    276,
+    327
+   ],
+   "enlargedTimes": 2.97
+  },
+  {
+   "species": "dog",
+   "id": "akita",
+   "sheet": "dogs-2.png",
+   "sourcePx": [
+    283,
+    316
+   ],
+   "enlargedTimes": 3.07
+  },
+  {
+   "species": "dog",
+   "id": "great-pyrenees",
+   "sheet": "dogs-2.png",
+   "sourcePx": [
+    313,
+    315
+   ],
+   "enlargedTimes": 3.07
+  },
+  {
+   "species": "dog",
+   "id": "labrador-retriever",
+   "sheet": "dogs-2.png",
+   "sourcePx": [
+    292,
+    299
+   ],
+   "enlargedTimes": 3.25
+  },
+  {
+   "species": "dog",
+   "id": "saint-bernard",
+   "sheet": "dogs-2.png",
+   "sourcePx": [
+    317,
+    308
+   ],
+   "enlargedTimes": 3.03
+  },
+  {
+   "species": "dog",
+   "id": "rhodesian-ridgeback",
+   "sheet": "dogs-2.png",
+   "sourcePx": [
+    293,
+    302
+   ],
+   "enlargedTimes": 3.22
+  },
+  {
+   "species": "dog",
+   "id": "cocker-spaniel",
+   "sheet": "dogs-2.png",
+   "sourcePx": [
+    311,
+    294
+   ],
+   "enlargedTimes": 3.09
+  },
+  {
+   "species": "dog",
+   "id": "belgian-malinois",
+   "sheet": "dogs-2.png",
+   "sourcePx": [
+    254,
+    336
+   ],
+   "enlargedTimes": 2.89
+  },
+  {
+   "species": "dog",
+   "id": "afghan-hound",
+   "sheet": "dogs-2.png",
+   "sourcePx": [
+    346,
+    313
+   ],
+   "enlargedTimes": 2.78
+  },
+  {
+   "species": "dog",
+   "id": "australian-shepherd",
+   "sheet": "dogs-2.png",
+   "sourcePx": [
+    299,
+    303
+   ],
+   "enlargedTimes": 3.21
+  },
+  {
+   "species": "dog",
+   "id": "saluki",
+   "sheet": "dogs-2.png",
+   "sourcePx": [
+    304,
+    305
+   ],
+   "enlargedTimes": 3.16
+  },
+  {
+   "species": "dog",
+   "id": "shetland-sheepdog",
+   "sheet": "dogs-3.png",
+   "sourcePx": [
+    309,
+    328
+   ],
+   "enlargedTimes": 2.96
+  },
+  {
+   "species": "dog",
+   "id": "newfoundland",
+   "sheet": "dogs-3.png",
+   "sourcePx": [
+    322,
+    322
+   ],
+   "enlargedTimes": 2.98
+  },
+  {
+   "species": "dog",
+   "id": "siberian-husky",
+   "sheet": "dogs-3.png",
+   "sourcePx": [
+    270,
+    346
+   ],
+   "enlargedTimes": 2.81
+  },
+  {
+   "species": "dog",
+   "id": "standard-poodle",
+   "sheet": "dogs-3.png",
+   "sourcePx": [
+    330,
+    331
+   ],
+   "enlargedTimes": 2.91
+  },
+  {
+   "species": "dog",
+   "id": "rottweiler",
+   "sheet": "dogs-3.png",
+   "sourcePx": [
+    298,
+    309
+   ],
+   "enlargedTimes": 3.14
+  },
+  {
+   "species": "dog",
+   "id": "vizsla",
+   "sheet": "dogs-3.png",
+   "sourcePx": [
+    279,
+    315
+   ],
+   "enlargedTimes": 3.08
+  },
+  {
+   "species": "dog",
+   "id": "samoyed",
+   "sheet": "dogs-3.png",
+   "sourcePx": [
+    315,
+    343
+   ],
+   "enlargedTimes": 2.83
+  },
+  {
+   "species": "dog",
+   "id": "belgian-tervuren",
+   "sheet": "dogs-3.png",
+   "sourcePx": [
+    284,
+    353
+   ],
+   "enlargedTimes": 2.75
+  },
+  {
+   "species": "dog",
+   "id": "doberman",
+   "sheet": "dogs-3.png",
+   "sourcePx": [
+    258,
+    348
+   ],
+   "enlargedTimes": 2.79
+  },
+  {
+   "species": "dog",
+   "id": "bichon-frise",
+   "sheet": "dogs-3.png",
+   "sourcePx": [
+    326,
+    297
+   ],
+   "enlargedTimes": 2.95
+  },
+  {
+   "species": "cat",
+   "id": "russian-blue",
+   "sheet": "cats-1.png",
+   "sourcePx": [
+    283,
+    298
+   ],
+   "enlargedTimes": 3.26
+  },
+  {
+   "species": "cat",
+   "id": "british-shorthair",
+   "sheet": "cats-1.png",
+   "sourcePx": [
+    309,
+    290
+   ],
+   "enlargedTimes": 3.11
+  },
+  {
+   "species": "cat",
+   "id": "abyssinian",
+   "sheet": "cats-1.png",
+   "sourcePx": [
+    278,
+    301
+   ],
+   "enlargedTimes": 3.23
+  },
+  {
+   "species": "cat",
+   "id": "ragdoll",
+   "sheet": "cats-1.png",
+   "sourcePx": [
+    334,
+    297
+   ],
+   "enlargedTimes": 2.88
+  },
+  {
+   "species": "cat",
+   "id": "maine-coon",
+   "sheet": "cats-1.png",
+   "sourcePx": [
+    343,
+    343
+   ],
+   "enlargedTimes": 2.8
+  },
+  {
+   "species": "cat",
+   "id": "siamese",
+   "sheet": "cats-1.png",
+   "sourcePx": [
+    285,
+    300
+   ],
+   "enlargedTimes": 3.24
+  },
+  {
+   "species": "cat",
+   "id": "egyptian-mau",
+   "sheet": "cats-1.png",
+   "sourcePx": [
+    269,
+    292
+   ],
+   "enlargedTimes": 3.33
+  },
+  {
+   "species": "cat",
+   "id": "persian",
+   "sheet": "cats-1.png",
+   "sourcePx": [
+    358,
+    281
+   ],
+   "enlargedTimes": 2.68
+  },
+  {
+   "species": "cat",
+   "id": "bengal",
+   "sheet": "cats-1.png",
+   "sourcePx": [
+    282,
+    304
+   ],
+   "enlargedTimes": 3.19
+  },
+  {
+   "species": "cat",
+   "id": "birman",
+   "sheet": "cats-1.png",
+   "sourcePx": [
+    349,
+    298
+   ],
+   "enlargedTimes": 2.75
+  },
+  {
+   "species": "cat",
+   "id": "norwegian-forest-cat",
+   "sheet": "cats-2.png",
+   "sourcePx": [
+    352,
+    326
+   ],
+   "enlargedTimes": 2.73
+  },
+  {
+   "species": "cat",
+   "id": "ragamuffin",
+   "sheet": "cats-2.png",
+   "sourcePx": [
+    317,
+    297
+   ],
+   "enlargedTimes": 3.03
+  },
+  {
+   "species": "cat",
+   "id": "oriental-shorthair",
+   "sheet": "cats-2.png",
+   "sourcePx": [
+    323,
+    299
+   ],
+   "enlargedTimes": 2.98
+  },
+  {
+   "species": "cat",
+   "id": "chartreux",
+   "sheet": "cats-2.png",
+   "sourcePx": [
+    282,
+    293
+   ],
+   "enlargedTimes": 3.31
+  },
+  {
+   "species": "cat",
+   "id": "siberian",
+   "sheet": "cats-2.png",
+   "sourcePx": [
+    337,
+    305
+   ],
+   "enlargedTimes": 2.85
+  },
+  {
+   "species": "cat",
+   "id": "turkish-angora",
+   "sheet": "cats-2.png",
+   "sourcePx": [
+    345,
+    326
+   ],
+   "enlargedTimes": 2.79
+  },
+  {
+   "species": "cat",
+   "id": "ocicat",
+   "sheet": "cats-2.png",
+   "sourcePx": [
+    265,
+    334
+   ],
+   "enlargedTimes": 2.91
+  },
+  {
+   "species": "cat",
+   "id": "himalayan",
+   "sheet": "cats-2.png",
+   "sourcePx": [
+    375,
+    300
+   ],
+   "enlargedTimes": 2.56
+  },
+  {
+   "species": "cat",
+   "id": "cornish-rex",
+   "sheet": "cats-2.png",
+   "sourcePx": [
+    228,
+    340
+   ],
+   "enlargedTimes": 2.86
+  },
+  {
+   "species": "cat",
+   "id": "balinese",
+   "sheet": "cats-2.png",
+   "sourcePx": [
+    337,
+    323
+   ],
+   "enlargedTimes": 2.85
+  },
+  {
+   "species": "cat",
+   "id": "nebelung",
+   "sheet": "cats-3.png",
+   "sourcePx": [
+    332,
+    314
+   ],
+   "enlargedTimes": 2.89
+  },
+  {
+   "species": "cat",
+   "id": "american-shorthair",
+   "sheet": "cats-3.png",
+   "sourcePx": [
+    296,
+    301
+   ],
+   "enlargedTimes": 3.23
+  },
+  {
+   "species": "cat",
+   "id": "savannah",
+   "sheet": "cats-3.png",
+   "sourcePx": [
+    258,
+    334
+   ],
+   "enlargedTimes": 2.91
+  },
+  {
+   "species": "cat",
+   "id": "japanese-bobtail",
+   "sheet": "cats-3.png",
+   "sourcePx": [
+    283,
+    306
+   ],
+   "enlargedTimes": 3.17
+  },
+  {
+   "species": "cat",
+   "id": "kurilian-bobtail",
+   "sheet": "cats-3.png",
+   "sourcePx": [
+    332,
+    311
+   ],
+   "enlargedTimes": 2.89
+  },
+  {
+   "species": "cat",
+   "id": "somali",
+   "sheet": "cats-3.png",
+   "sourcePx": [
+    319,
+    328
+   ],
+   "enlargedTimes": 2.96
+  },
+  {
+   "species": "cat",
+   "id": "burmese",
+   "sheet": "cats-3.png",
+   "sourcePx": [
+    270,
+    316
+   ],
+   "enlargedTimes": 3.07
+  },
+  {
+   "species": "cat",
+   "id": "tonkinese",
+   "sheet": "cats-3.png",
+   "sourcePx": [
+    269,
+    321
+   ],
+   "enlargedTimes": 3.03
+  },
+  {
+   "species": "cat",
+   "id": "bombay",
+   "sheet": "cats-3.png",
+   "sourcePx": [
+    262,
+    318
+   ],
+   "enlargedTimes": 3.05
+  },
+  {
+   "species": "cat",
+   "id": "scottish-fold",
+   "sheet": "cats-3.png",
+   "sourcePx": [
+    284,
+    287
+   ],
+   "enlargedTimes": 3.38
+  }
+ ],
+ "knownFlaws": {
+  "saluki": "a little lavender wash shows between the hanging ear strands",
+  "russian-blue": "a small notch in the fur between the ears",
+  "british-shorthair": "a small pale flake on the left edge"
+ }
+}
